@@ -1,6 +1,6 @@
 name = "excitation_pulse"
 description = "Quantum excitation pulse from ground state to radiant peak"
-duration = 4.0
+duration = 2.0
 loop = true
 
 [excitation]
