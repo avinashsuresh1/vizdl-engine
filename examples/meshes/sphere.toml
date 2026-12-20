@@ -1,0 +1,9 @@
+name = "SolidSphere"
+description = "A 3D unit sphere created by revolving a 1D semi-circle curve around its baseline"
+profile = "semi_circle"
+
+[path]
+mode = "revolute"
+tilt_angle = 90.0
+offset = 0.0
+trace_angle = 360.0

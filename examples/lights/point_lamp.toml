@@ -1,0 +1,8 @@
+name = "PointLamp"
+description = "Warm omnidirectional point lamp"
+type = "point"
+color = "#fef08a"
+intensity = 1.2
+position = [5.0, 10.0, 5.0]
+distance = 50.0
+decay = 2.0

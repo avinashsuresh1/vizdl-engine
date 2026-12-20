@@ -1,0 +1,13 @@
+{
+  "name": "vizdl-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VizDL - Visual Design Language Workspace",
+  "scripts": {
+    "dev": "cargo tauri dev",
+    "build": "cargo tauri build",
+    "clean": "cargo clean",
+    "clean-dev": "cargo clean && cargo tauri dev",
+    "clean-build": "cargo clean && cargo tauri build"
+  }
+}

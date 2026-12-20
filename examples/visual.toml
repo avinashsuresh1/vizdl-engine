@@ -1,0 +1,37 @@
+name = "VisualWorld"
+description = "Global physical domain boundaries for the VizDL v1.1 7-parameter condensed-matter material model"
+
+[properties.plasma_energy]
+# Unit: eV (hbar * omega_p). Insulators = 0.0 eV, Ag/Au ~ 9.0 eV, Cu ~ 10.8 eV, Al ~ 15.8 eV
+min = 0.0
+max = 20.0
+
+[properties.damping]
+# Unit: eV (hbar * gamma). Lossless = 0.0 eV, Ag ~ 0.02 eV, Au ~ 0.07 eV, lossy metals higher
+min = 0.0
+max = 5.0
+
+[properties.eps_inf]
+# Unit: dimensionless high-frequency permittivity. Vacuum = 1.0, glass ~ 2.28, diamond ~ 5.84, noble metals ~ 3.7-10.0
+min = 1.0
+max = 20.0
+
+[properties.energy_gap]
+# Unit: eV (interband / absorption onset E_g). Gapless = 0.0 eV, Au ~ 2.4 eV, Diamond = 5.5 eV, Quartz SiO2 = 9.0 eV
+min = 0.0
+max = 10.0
+
+[properties.roughness]
+# Unit: dimensionless microfacet RMS slope alpha. 0.0 = specular mirror, 1.0 = rough diffuse-like surface
+min = 0.0
+max = 1.0
+
+[properties.scattering]
+# Unit: m^-1 (bulk volumetric scattering coefficient sigma_s). Clear glass = 0.0, opaque ceramic/plastic ~ 500-1000+
+min = 0.0
+max = 1000.0
+
+[properties.excitation]
+# Unit: dimensionless fractional population N_excited / N_total. 0.0 = ground state, 1.0 = inversion
+min = 0.0
+max = 1.0

@@ -1,0 +1,6 @@
+name = "SolidSphereObject"
+description = "A solid sphere object assembled from a single sphere mesh"
+
+[[components]]
+mesh = "sphere"
+position = [0.0, 0.0, 0.0]

@@ -1,0 +1,15 @@
+name = "EngineNozzle"
+description = "A De Laval nozzle mesh using path sweep mode"
+material = "gold"
+profile = "circle"
+
+[path]
+mode = "sweep"
+start_point = [0.0, 0.0, 0.0]
+end_point = [0.0, 0.0, 5.0]
+curvature = 0.0
+scale_profile = [1.5, -0.35, 0.07]
+
+[caps]
+start = false
+end = true

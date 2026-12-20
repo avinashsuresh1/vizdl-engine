@@ -1,0 +1,9 @@
+name = "celestial_sun"
+description = "A radiant stellar body of radius 2.0"
+
+[[components]]
+name = "core"
+mesh = "sphere"
+material = "radiant_sun"
+position = [0.0, 0.0, 0.0]
+scale = 2.0

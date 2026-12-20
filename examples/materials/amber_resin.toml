@@ -1,0 +1,8 @@
+name = "AmberResin"
+description = "Warm organic dielectric polymer with selective blue-absorption bandgap"
+plasma_energy = 0.0
+damping = 0.0
+eps_inf = 2.37
+energy_gap = 2.15
+roughness = 0.12
+scattering = 0.0

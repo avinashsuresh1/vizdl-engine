@@ -1,0 +1,6 @@
+name = "SolidConeObject"
+description = "A solid cone object assembled from a single cone mesh"
+
+[[components]]
+mesh = "cone"
+position = [0.0, 0.0, 0.0]

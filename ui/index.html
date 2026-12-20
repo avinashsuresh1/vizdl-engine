@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VizDL - Visual Design Language Studio IDE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header Navbar -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">Viz</div>
+      <div class="brand-title">VizDL - Visual Design Language IDE</div>
+    </div>
+
+    <div class="controls-bar">
+      <button id="preview-btn" class="btn primary-btn" title="Preview 3D Render (Ctrl+P)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        Preview 3D
+      </button>
+
+      <div class="select-wrapper">
+        <select id="preset-select">
+          <option value="celestial_system">Scene: Celestial System (Self-Illuminating Sun + Probe)</option>
+          <option value="launchpad_scene">Scene: 3D Spaceport Launchpad (Multi-Object)</option>
+          <option value="celestial_sun">Object: Celestial Sun (Active Matter with Glow)</option>
+          <option value="rocket_assembly">Object: Composite Rocket (Multi-Mesh)</option>
+          <option value="radiant_sun">Material: Radiant Sun (Quantum Excited Matter, ε = 1.0)</option>
+          <option value="rocket_nozzle">Mesh: De Laval Nozzle</option>
+          <option value="cone">Mesh: Solid Cone</option>
+          <option value="sphere">Mesh: Solid Sphere</option>
+          <option value="cylinder">Mesh: Solid Cylinder</option>
+          <option value="vase">Mesh: Organic Vase</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Main 2-Pane IDE View -->
+  <main>
+    <!-- Left Pane: File Explorer Sidebar -->
+    <aside id="file-explorer" class="explorer-pane"></aside>
+
+    <!-- Right Pane: Code Editor (Full Width) -->
+    <section class="editor-pane">
+      <div class="pane-header">
+        <div id="active-file-title" class="pane-title">Untitled.toml</div>
+        <button id="save-file-btn" class="btn" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          Save (Ctrl+S)
+        </button>
+      </div>
+      <textarea id="toml-editor" spellcheck="false" placeholder="Enter VizDL TOML specification..."></textarea>
+      <div id="status-bar" class="status-bar success">Valid VizDL Specification</div>
+    </section>
+  </main>
+
+  <!-- Universal 3D Preview Popup Modal -->
+  <div id="preview-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span id="modal-file-title" class="modal-file-name">file.toml</span>
+          <span id="modal-type-badge" class="type-badge">3D MESH</span>
+        </div>
+        <div class="modal-actions">
+          <button id="modal-wireframe-btn" class="btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            Wireframe
+          </button>
+          <button id="modal-rotate-btn" class="btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+            </svg>
+            Auto Rotate
+          </button>
+          <button id="modal-close-btn" class="modal-close-btn" title="Close Preview (Esc)">&times;</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="axes-legend">
+          <div class="axis-item axis-x"><span class="axis-dot"></span> X Axis</div>
+          <div class="axis-item axis-y"><span class="axis-dot"></span> Y Axis</div>
+          <div class="axis-item axis-z"><span class="axis-dot"></span> Z Axis</div>
+        </div>
+        <div id="modal-viewport" class="modal-viewport"></div>
+        <div id="modal-stats" class="stats-overlay">Vertices: 0 | Triangles: 0 | Compute Time: 0ms</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/App.ts"></script>
+</body>
+</html>

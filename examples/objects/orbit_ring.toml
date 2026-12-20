@@ -1,0 +1,18 @@
+name = "orbit_ring"
+description = "Thin titanium reference ring marking the R=6.0 orbital plane around the star"
+
+[[meshes]]
+name = "track"
+material = "titanium"
+transform_position = [-6.0, 0.0, 0.0]
+
+[meshes.profile]
+name = "ring_cross_section"
+start_point = [0.0, 0.0, 0.0]
+curvature = 33.3333333
+
+[meshes.path]
+mode = "revolve"
+tilt_angle = 90.0
+offset = 6.0
+trace_angle = 360.0

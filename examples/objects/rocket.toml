@@ -1,0 +1,14 @@
+name = "Rocket"
+description = "A 3D Rocket Object linking engine_nozzle, body_tube, and nose_cone meshes"
+
+[[components]]
+mesh = "engine_nozzle"
+position = [0.0, 0.0, 0.0]
+
+[[components]]
+mesh = "body_tube"
+position = [0.0, 0.0, 5.0]
+
+[[components]]
+mesh = "nose_cone"
+position = [0.0, 0.0, 15.0]

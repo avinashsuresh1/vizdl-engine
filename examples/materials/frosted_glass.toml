@@ -1,0 +1,8 @@
+name = "FrostedGlass"
+description = "Translucent diffusing frosted glass"
+plasma_energy = 0.0
+damping = 0.0
+eps_inf = 2.28
+energy_gap = 9.0
+roughness = 0.40
+scattering = 40.0

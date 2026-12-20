@@ -1,0 +1,22 @@
+name = "square"
+description = "2D Square profile defined by 4 straight line curves"
+
+[[curves]]
+start_point = [-1.0, -1.0, 0.0]
+end_point = [1.0, -1.0, 0.0]
+curvature = 0.0
+
+[[curves]]
+start_point = [1.0, -1.0, 0.0]
+end_point = [1.0, 1.0, 0.0]
+curvature = 0.0
+
+[[curves]]
+start_point = [1.0, 1.0, 0.0]
+end_point = [-1.0, 1.0, 0.0]
+curvature = 0.0
+
+[[curves]]
+start_point = [-1.0, 1.0, 0.0]
+end_point = [-1.0, -1.0, 0.0]
+curvature = 0.0

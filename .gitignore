@@ -1,0 +1,16 @@
+# Rust build artifacts
+/target/
+/src-tauri/target/
+
+# Node / Web UI build artifacts
+/ui/node_modules/
+/ui/dist/
+/ui/test_preview_bundle.cjs
+
+# Separate specification repository
+/vizdl-spec/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.log

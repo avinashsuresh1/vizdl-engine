@@ -1,0 +1,15 @@
+name = "NoseCone"
+description = "Aerodynamic parabolic nose cone using path sweep mode"
+material = "glossy_red"
+profile = "circle"
+
+[path]
+mode = "sweep"
+start_point = [0.0, 0.0, 0.0]
+end_point = [0.0, 0.0, 5.0]
+curvature = 0.0
+scale_profile = [1.5, -0.3]
+
+[caps]
+start = true
+end = false

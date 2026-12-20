@@ -1,0 +1,20 @@
+name = "LaunchPadScene"
+description = "A 3D Spaceport Scene assembling multiple positioned and oriented rocket objects"
+lights = ["sunlight", "spotlight"]
+
+[[objects]]
+object = "rocket"
+position = [0.0, 0.0, 0.0]
+orientation = { xy = 0.0, yz = 0.0, xz = 0.0 }
+
+[[objects]]
+object = "rocket"
+position = [20.0, 0.0, 0.0]
+orientation = { xy = 15.0, yz = 0.0, xz = 30.0 }
+color = "#38bdf8"
+
+[[objects]]
+object = "rocket"
+position = [-20.0, 0.0, 0.0]
+orientation = [0.0, 0.0, 45.0]
+color = "#f59e0b"

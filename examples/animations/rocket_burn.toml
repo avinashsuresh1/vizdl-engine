@@ -1,0 +1,15 @@
+name = "RocketBurn"
+description = "Rocket ascent burn with dynamic quantum excitation glow and axial revolution"
+duration = 6.0
+loop_anim = true
+
+[motion]
+timing = "ease_in_out"
+translation = [0.0, 0.0, 60.0]
+angular_velocity = [90.0, 0.0, 0.0]
+
+[excitation]
+start = 0.0
+peak = 1.0
+end = 0.2
+timing = "ease_in_out"

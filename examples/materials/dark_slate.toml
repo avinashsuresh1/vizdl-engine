@@ -1,0 +1,8 @@
+name = "DarkSlate"
+description = "Dense carbonaceous mineral composite with strong absorption"
+plasma_energy = 0.0
+damping = 0.0
+eps_inf = 2.56
+energy_gap = 1.2
+roughness = 0.55
+scattering = 900.0

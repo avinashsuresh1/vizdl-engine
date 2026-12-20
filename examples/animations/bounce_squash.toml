@@ -1,0 +1,18 @@
+name = "BounceSquash"
+description = "Kinematic vertical bounce oscillation with squash-and-stretch morphing and impact glow"
+duration = 2.0
+loop_anim = true
+
+[motion]
+timing = "ease_out"
+translation = [0.0, 15.0, 0.0]
+
+[morph]
+target_object = "solid_sphere_object"
+timing = "ease_in_out"
+
+[excitation]
+start = 0.1
+peak = 0.8
+end = 0.1
+timing = "ease_in_out"

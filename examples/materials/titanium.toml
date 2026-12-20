@@ -1,0 +1,8 @@
+name = "Titanium"
+description = "Aerospace conductor titanium alloy with damped metallic reflectance"
+plasma_energy = 11.2
+damping = 1.1
+eps_inf = 4.5
+energy_gap = 0.0
+roughness = 0.35
+scattering = 0.0

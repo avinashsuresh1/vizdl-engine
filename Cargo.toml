@@ -1,0 +1,24 @@
+[package]
+name = "vml_core"
+version = "0.1.0"
+edition = "2021"
+description = "VizDL High-Performance Core Engine in Rust"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_yaml = "0.9"
+toml = "1.1.6"
+bytemuck = { version = "1.25", features = ["derive"] }
+wgpu = "24"
+pollster = "0.4"
+image = { version = "0.25", default-features = false, features = ["png"] }
+wasm-bindgen = { version = "0.2", optional = true }
+
+[features]
+default = []
+wasm = ["wasm-bindgen"]
+
+[dev-dependencies]

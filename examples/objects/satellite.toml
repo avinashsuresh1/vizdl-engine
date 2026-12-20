@@ -1,0 +1,350 @@
+name = "satellite"
+description = "Multi-part deep-space exploration probe with gold thermal bus, solar array wings, high-gain parabolic dish, optical sensor dome, and aft thruster bell"
+material = "polished_metal"
+
+# 1. Main gold MLI thermal bus (z = -0.45..0.45, radius = 0.42)
+[[meshes]]
+name = "bus"
+material = "gold"
+
+[meshes.profile]
+name = "bus_section"
+start_point = [0.0, 0.0, 0.0]
+curvature = 2.3809524
+
+[meshes.path]
+mode = "sweep"
+start_point = [0.0, 0.0, -0.45]
+end_point = [0.0, 0.0, 0.45]
+curvature = 0.0
+scale_profile = 1.0
+
+[meshes.caps]
+start = true
+end = true
+
+# 2. Forward titanium instrument collar (z = 0.45..0.58, radius = 0.47)
+[[meshes]]
+name = "front_collar"
+material = "titanium"
+
+[meshes.profile]
+name = "front_collar_section"
+start_point = [0.0, 0.0, 0.0]
+curvature = 2.1276596
+
+[meshes.path]
+mode = "sweep"
+start_point = [0.0, 0.0, 0.45]
+end_point = [0.0, 0.0, 0.58]
+curvature = 0.0
+scale_profile = 1.0
+
+[meshes.caps]
+start = true
+end = true
+
+# 3. Aft titanium structural collar (z = -0.58..-0.45, radius = 0.45)
+[[meshes]]
+name = "rear_collar"
+material = "titanium"
+
+[meshes.profile]
+name = "rear_collar_section"
+start_point = [0.0, 0.0, 0.0]
+curvature = 2.2222222
+
+[meshes.path]
+mode = "sweep"
+start_point = [0.0, 0.0, -0.58]
+end_point = [0.0, 0.0, -0.45]
+curvature = 0.0
+scale_profile = 1.0
+
+[meshes.caps]
+start = true
+end = true
+
+# 4. Forward tapered sensor fairing (z = 0.58..1.02, radius 0.42 -> 0.16)
+[[meshes]]
+name = "nose_fairing"
+material = "polished_metal"
+
+[meshes.profile]
+name = "fairing_section"
+start_point = [0.0, 0.0, 0.0]
+curvature = 2.3809524
+
+[meshes.path]
+mode = "sweep"
+start_point = [0.0, 0.0, 0.58]
+end_point = [0.0, 0.0, 1.02]
+curvature = 0.0
+scale_profile = [1.0, -1.4090909]
+
+[meshes.caps]
+start = true
+end = true
+
+# 5. Forward glossy red optical sensor dome (sphere r = 0.18 centered at z = 1.08)
+[[meshes]]
+name = "sensor_dome"
+material = "glossy_red"
+transform_position = [0.0, 0.0, 1.08]
+
+[meshes.profile]
+name = "sensor_meridian"
+start_point = [0.0, -0.18, 0.0]
+end_point = [0.0, 0.18, 0.0]
+curvature = 5.5555556
+
+[meshes.path]
+mode = "revolute"
+tiltAngle = 90.0
+offset = 0.0
+traceAngle = 360.0
+
+# 6. Aft flared propulsion bell (z = -0.58..-1.05, radius 0.22 -> 0.36)
+[[meshes]]
+name = "thruster_bell"
+material = "dark_slate"
+
+[meshes.profile]
+name = "nozzle_section"
+start_point = [0.0, 0.0, 0.0]
+curvature = 4.5454545
+
+[meshes.path]
+mode = "sweep"
+start_point = [0.0, 0.0, -0.58]
+end_point = [0.0, 0.0, -1.05]
+curvature = 0.0
+scale_profile = [1.0, 1.3548387]
+
+[meshes.caps]
+start = true
+end = true
+
+# 7. High-gain dish mounting mast (y = 0.36..0.60, radius = 0.065)
+[[meshes]]
+name = "dish_mast"
+material = "titanium"
+
+[meshes.profile]
+name = "mast_section"
+start_point = [0.0, 0.0, 0.0]
+curvature = 15.3846154
+
+[meshes.path]
+mode = "sweep"
+start_point = [0.0, 0.36, 0.0]
+end_point = [0.0, 0.60, 0.0]
+curvature = 0.0
+scale_profile = 1.0
+
+[meshes.caps]
+start = true
+end = true
+
+# 8. Solid double-sided high-gain parabolic dish facing +Y (rim radius 0.72)
+[[meshes]]
+name = "high_gain_dish"
+material = "polished_metal"
+
+[meshes.profile]
+name = "dish_shell"
+curves = [
+  { start_point = [0.0, 0.56, 0.0], end_point = [0.24, 0.59, 0.0], curvature = 0.0 },
+  { start_point = [0.24, 0.59, 0.0], end_point = [0.48, 0.67, 0.0], curvature = 0.0 },
+  { start_point = [0.48, 0.67, 0.0], end_point = [0.72, 0.80, 0.0], curvature = 0.0 },
+  { start_point = [0.72, 0.80, 0.0], end_point = [0.72, 0.75, 0.0], curvature = 0.0 },
+  { start_point = [0.72, 0.75, 0.0], end_point = [0.48, 0.62, 0.0], curvature = 0.0 },
+  { start_point = [0.48, 0.62, 0.0], end_point = [0.24, 0.54, 0.0], curvature = 0.0 },
+  { start_point = [0.24, 0.54, 0.0], end_point = [0.0, 0.51, 0.0], curvature = 0.0 },
+]
+
+[meshes.path]
+mode = "revolute"
+tiltAngle = 90.0
+offset = 0.0
+traceAngle = 360.0
+
+# 9. Central feed boom rising above the dish (y = 0.56..1.00, radius = 0.03)
+[[meshes]]
+name = "feed_boom"
+material = "titanium"
+
+[meshes.profile]
+name = "feed_boom_section"
+start_point = [0.0, 0.0, 0.0]
+curvature = 33.3333333
+
+[meshes.path]
+mode = "sweep"
+start_point = [0.0, 0.56, 0.0]
+end_point = [0.0, 1.00, 0.0]
+curvature = 0.0
+scale_profile = 1.0
+
+[meshes.caps]
+start = true
+end = true
+
+# 10. Feed horn beacon tip (sphere r = 0.075 at y = 1.03)
+[[meshes]]
+name = "feed_horn"
+material = "glossy_red"
+transform_position = [0.0, 1.03, 0.0]
+
+[meshes.profile]
+name = "feed_horn_meridian"
+start_point = [0.0, -0.075, 0.0]
+end_point = [0.0, 0.075, 0.0]
+curvature = 13.3333333
+
+[meshes.path]
+mode = "revolute"
+tiltAngle = 90.0
+offset = 0.0
+traceAngle = 360.0
+
+# 11. Port solar array structural boom (x = -0.38..-1.36, radius = 0.04)
+[[meshes]]
+name = "boom_left"
+material = "titanium"
+
+[meshes.profile]
+name = "boom_left_section"
+start_point = [0.0, 0.0, 0.0]
+curvature = 25.0
+
+[meshes.path]
+mode = "sweep"
+start_point = [-0.38, 0.0, 0.0]
+end_point = [-1.36, 0.0, 0.0]
+curvature = 0.0
+scale_profile = 1.0
+
+[meshes.caps]
+start = true
+end = true
+
+# 12. Starboard solar array structural boom (x = 0.38..1.36, radius = 0.04)
+[[meshes]]
+name = "boom_right"
+material = "titanium"
+
+[meshes.profile]
+name = "boom_right_section"
+start_point = [0.0, 0.0, 0.0]
+curvature = 25.0
+
+[meshes.path]
+mode = "sweep"
+start_point = [0.38, 0.0, 0.0]
+end_point = [1.36, 0.0, 0.0]
+curvature = 0.0
+scale_profile = 1.0
+
+[meshes.caps]
+start = true
+end = true
+
+# 13. Port horizontal solar wing panel (x = -0.56..-1.34, chord = 0.64, thickness = 0.045)
+[[meshes]]
+name = "solar_wing_left"
+material = "dark_slate"
+
+[meshes.profile]
+name = "panel_left_rect"
+curves = [
+  { start_point = [-0.32, -0.0225, 0.0], end_point = [0.32, -0.0225, 0.0], curvature = 0.0 },
+  { start_point = [0.32, -0.0225, 0.0], end_point = [0.32, 0.0225, 0.0], curvature = 0.0 },
+  { start_point = [0.32, 0.0225, 0.0], end_point = [-0.32, 0.0225, 0.0], curvature = 0.0 },
+  { start_point = [-0.32, 0.0225, 0.0], end_point = [-0.32, -0.0225, 0.0], curvature = 0.0 },
+]
+
+[meshes.path]
+mode = "sweep"
+start_point = [-0.56, 0.0, 0.0]
+end_point = [-1.34, 0.0, 0.0]
+curvature = 0.0
+scale_profile = 1.0
+
+[meshes.caps]
+start = true
+end = true
+
+# 14. Starboard horizontal solar wing panel (x = 0.56..1.34, chord = 0.64, thickness = 0.045)
+[[meshes]]
+name = "solar_wing_right"
+material = "dark_slate"
+
+[meshes.profile]
+name = "panel_right_rect"
+curves = [
+  { start_point = [-0.32, -0.0225, 0.0], end_point = [0.32, -0.0225, 0.0], curvature = 0.0 },
+  { start_point = [0.32, -0.0225, 0.0], end_point = [0.32, 0.0225, 0.0], curvature = 0.0 },
+  { start_point = [0.32, 0.0225, 0.0], end_point = [-0.32, 0.0225, 0.0], curvature = 0.0 },
+  { start_point = [-0.32, 0.0225, 0.0], end_point = [-0.32, -0.0225, 0.0], curvature = 0.0 },
+]
+
+[meshes.path]
+mode = "sweep"
+start_point = [0.56, 0.0, 0.0]
+end_point = [1.34, 0.0, 0.0]
+curvature = 0.0
+scale_profile = 1.0
+
+[meshes.caps]
+start = true
+end = true
+
+# 15. Gold outboard wingtip caps for high-contrast silhouette
+[[meshes]]
+name = "wing_trim_left"
+material = "gold"
+
+[meshes.profile]
+name = "trim_left_rect"
+curves = [
+  { start_point = [-0.33, -0.028, 0.0], end_point = [0.33, -0.028, 0.0], curvature = 0.0 },
+  { start_point = [0.33, -0.028, 0.0], end_point = [0.33, 0.028, 0.0], curvature = 0.0 },
+  { start_point = [0.33, 0.028, 0.0], end_point = [-0.33, 0.028, 0.0], curvature = 0.0 },
+  { start_point = [-0.33, 0.028, 0.0], end_point = [-0.33, -0.028, 0.0], curvature = 0.0 },
+]
+
+[meshes.path]
+mode = "sweep"
+start_point = [-1.34, 0.0, 0.0]
+end_point = [-1.39, 0.0, 0.0]
+curvature = 0.0
+scale_profile = 1.0
+
+[meshes.caps]
+start = true
+end = true
+
+[[meshes]]
+name = "wing_trim_right"
+material = "gold"
+
+[meshes.profile]
+name = "trim_right_rect"
+curves = [
+  { start_point = [-0.33, -0.028, 0.0], end_point = [0.33, -0.028, 0.0], curvature = 0.0 },
+  { start_point = [0.33, -0.028, 0.0], end_point = [0.33, 0.028, 0.0], curvature = 0.0 },
+  { start_point = [0.33, 0.028, 0.0], end_point = [-0.33, 0.028, 0.0], curvature = 0.0 },
+  { start_point = [-0.33, 0.028, 0.0], end_point = [-0.33, -0.028, 0.0], curvature = 0.0 },
+]
+
+[meshes.path]
+mode = "sweep"
+start_point = [1.34, 0.0, 0.0]
+end_point = [1.39, 0.0, 0.0]
+curvature = 0.0
+scale_profile = 1.0
+
+[meshes.caps]
+start = true
+end = true
