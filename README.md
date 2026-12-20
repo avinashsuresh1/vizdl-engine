@@ -90,3 +90,12 @@ cd ui && npm test     # run UI and engine tests
 cd ui && npm run build
 npm run dev           # launch desktop app
 ```
+
+<em>Made with Google Antigravity</em>
+
+## Building as standalone executable
+
+```bash
+cargo tauri build
+```
+You will find the executable in src-tauri/target/release
