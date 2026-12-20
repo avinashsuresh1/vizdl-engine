@@ -78,6 +78,15 @@ fn test_visual_toml_file_loads_at_root_with_seven_properties() {
     assert_eq!(config.get_bounds("roughness"), PropertyBounds::new(0.0, 1.0));
     assert_eq!(config.get_bounds("scattering"), PropertyBounds::new(0.0, 1000.0));
     assert_eq!(config.get_bounds("excitation"), PropertyBounds::new(0.0, 1.0));
+
+    assert!(!std::path::Path::new("visual.toml").exists(), "visual.toml should live in tests/, not repo root");
+    assert!(!std::path::Path::new("examples/visual.toml").exists(), "Duplicate examples/visual.toml must be removed");
+    let raw_root = std::fs::read_to_string("tests/visual.toml").expect("tests/visual.toml must exist");
+    let root_cfg = VisualConfig::from_toml(&raw_root).expect("Failed to parse tests/visual.toml");
+    for key in ["plasma_energy", "electron_damping", "refractive_index", "energy_gap", "roughness", "scattering", "excitation"] {
+        assert!(root_cfg.properties.contains_key(key), "tests/visual.toml missing key '{}'", key);
+    }
+    assert!(!root_cfg.properties.contains_key("electron_density"), "tests/visual.toml must not contain legacy electron_density");
 }
 
 #[test]

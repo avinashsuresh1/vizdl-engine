@@ -2094,27 +2094,31 @@ if (configFromToml.getBounds('plasma_energy').max !== 20.0 ||
   throw new Error('VisualConfig.fromToml v1.1 7-parameter bounds mismatch');
 }
 
-const visualTomlCandidates = [
-  path.join(__dirname, '..', 'visual.toml'),
-  path.join(__dirname, '..', 'examples', 'visual.toml'),
-  'D:/VisualModellingLanguage/examples/visual.toml',
-];
-let diskVisualToml = null;
-for (const cand of visualTomlCandidates) {
-  if (fs.existsSync(cand)) {
-    diskVisualToml = fs.readFileSync(cand, 'utf8');
-    break;
+const testVisualPath = path.join(__dirname, '..', 'tests', 'visual.toml');
+if (fs.existsSync(path.join(__dirname, '..', 'visual.toml'))) {
+  throw new Error('visual.toml should live in tests/, not repo root');
+}
+if (fs.existsSync(path.join(__dirname, '..', 'examples', 'visual.toml'))) {
+  throw new Error('Duplicate examples/visual.toml must not exist; keep only tests/visual.toml');
+}
+const diskVisualToml = fs.readFileSync(testVisualPath, 'utf8');
+const parsedDiskVisual = parse(diskVisualToml);
+const expectedKeys = ['plasma_energy', 'electron_damping', 'refractive_index', 'energy_gap', 'roughness', 'scattering', 'excitation'];
+for (const key of expectedKeys) {
+  if (!parsedDiskVisual.properties || !(key in parsedDiskVisual.properties)) {
+    throw new Error(`tests/visual.toml missing declared property '${key}'`);
   }
 }
-if (diskVisualToml) {
-  const diskConfig = VisualConfig.fromToml(diskVisualToml);
-  if (diskConfig.getBounds('plasma_energy').max !== 20.0 ||
-      diskConfig.getBounds('electron_damping').max !== 5.0 ||
-      diskConfig.getBounds('refractive_index').max !== 5.0 ||
-      diskConfig.getBounds('energy_gap').max !== 10.0 ||
-      diskConfig.getBounds('scattering').max !== 1000.0) {
-    throw new Error('visual.toml on disk did not contain expected v1.1 7-parameter bounds');
-  }
+if ('electron_density' in parsedDiskVisual.properties) {
+  throw new Error('tests/visual.toml must not contain legacy v1.0 property electron_density');
+}
+const diskConfig = VisualConfig.fromToml(diskVisualToml);
+if (diskConfig.getBounds('plasma_energy').max !== 20.0 ||
+    diskConfig.getBounds('electron_damping').max !== 5.0 ||
+    diskConfig.getBounds('refractive_index').max !== 5.0 ||
+    diskConfig.getBounds('energy_gap').max !== 10.0 ||
+    diskConfig.getBounds('scattering').max !== 1000.0) {
+  throw new Error('visual.toml on disk did not contain expected v1.1 7-parameter bounds');
 }
 
 // Test partial TOML overriding code-level defaults:

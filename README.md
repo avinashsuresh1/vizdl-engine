@@ -74,10 +74,9 @@ A few details in `vizdl-spec` v1.1 are not matched yet:
 ```text
 src/            Rust core library and WGSL shader
 src-tauri/      Desktop app wrapper (Tauri)
-tests/          Rust tests
+tests/          Rust tests (includes sample visual.toml)
 ui/             Browser editor, 3D viewer, and JS tests
 examples/       Sample TOML files for each layer
-visual.toml     Default min/max ranges for material properties
 ```
 
 The specification lives in its own repo ([vizdl-spec](https://github.com/avinashsuresh1/vizdl-spec)) and is ignored by `.gitignore`.

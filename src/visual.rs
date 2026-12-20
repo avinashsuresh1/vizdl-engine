@@ -503,12 +503,9 @@ impl VisualConfig {
     pub fn load_or_default() -> Self {
         let toml_candidates = [
             "visual.toml",
-            "examples/visual.toml",
             "../visual.toml",
             "D:/VisualModellingLanguage/visual.toml",
-            "D:/VisualModellingLanguage/examples/visual.toml",
             "D:/VizDL/visual.toml",
-            "D:/VizDL/examples/visual.toml",
         ];
 
         for path_str in toml_candidates {
