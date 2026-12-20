@@ -50,6 +50,11 @@ impl Polynomial {
         Self::new(config.to_coeffs())
     }
 
+    /// Returns true if any term of power >= 1 is non-zero.
+    pub fn has_higher_order_terms(&self) -> bool {
+        self.coeffs.iter().skip(1).any(|&c| c.abs() > 1e-12)
+    }
+
     /// Evaluate polynomial at s
     pub fn eval(&self, s: f64) -> f64 {
         let mut sum = 0.0;

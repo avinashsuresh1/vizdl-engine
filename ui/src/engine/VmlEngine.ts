@@ -58,6 +58,21 @@ export class Polynomial {
     return new Polynomial([0]);
   }
 
+  public hasHigherOrderTerms(): boolean {
+    for (let i = 1; i < this.coeffs.length; i++) {
+      if (Math.abs(this.coeffs[i]) > 1e-12) return true;
+    }
+    return false;
+  }
+
+  public integrateIndefinite(): Polynomial {
+    const newCoeffs: number[] = [0];
+    for (let i = 0; i < this.coeffs.length; i++) {
+      newCoeffs.push(this.coeffs[i] / (i + 1));
+    }
+    return new Polynomial(newCoeffs);
+  }
+
   public eval(s: number): number {
     let sum = 0;
     let sPower = 1;
@@ -404,10 +419,183 @@ export class VmlEngine {
     }
   }
 
+  /**
+   * Integrates a unit-speed planar curve with analytic tangent angle `thetaPoly(s)`
+   * using composite Simpson's rule (4 sub-intervals per output step).
+   */
+  private static integrateIntrinsicXY(
+    thetaPoly: Polynomial,
+    length: number,
+    steps: number
+  ): { x: number; y: number; s: number; theta: number }[] {
+    const subSteps = 4;
+    const ds = length / steps;
+    const h = ds / subSteps;
+    const out: { x: number; y: number; s: number; theta: number }[] = [
+      { x: 0, y: 0, s: 0, theta: thetaPoly.eval(0) },
+    ];
+    let x = 0;
+    let y = 0;
+
+    for (let i = 0; i < steps; i++) {
+      const s0 = i * ds;
+      for (let j = 0; j < subSteps; j++) {
+        const a = s0 + j * h;
+        const m = a + 0.5 * h;
+        const b = a + h;
+        const ta = thetaPoly.eval(a);
+        const tm = thetaPoly.eval(m);
+        const tb = thetaPoly.eval(b);
+        x += (h / 6) * (Math.cos(ta) + 4 * Math.cos(tm) + Math.cos(tb));
+        y += (h / 6) * (Math.sin(ta) + 4 * Math.sin(tm) + Math.sin(tb));
+      }
+      const sEnd = (i + 1) * ds;
+      out.push({ x, y, s: sEnd, theta: thetaPoly.eval(sEnd) });
+    }
+    return out;
+  }
+
+  private static intrinsicEndpointDistance(thetaPoly: Polynomial, s: number): number {
+    const sampleSteps = Math.max(32, Math.min(256, Math.ceil(s * 8)));
+    const pts = this.integrateIntrinsicXY(thetaPoly, s, sampleSteps);
+    const last = pts[pts.length - 1];
+    return Math.hypot(last.x, last.y);
+  }
+
+  /**
+   * Finds the smallest arc length `L >= chordLen` where `||q(L)|| == chordLen`
+   * so the curve preserves its exact unscaled curvature polynomial.
+   * If the spiral curls tighter than `chordLen`, returns peak reach length and
+   * uniform scale factor `chordLen / maxReach`.
+   */
+  private static solveIntrinsicArcLength(
+    thetaPoly: Polynomial,
+    chordLen: number
+  ): { length: number; scale: number } {
+    const maxS = chordLen * 4.0;
+    const scanCount = 64;
+    const ds = (maxS - chordLen) / scanCount;
+
+    let prevS = chordLen;
+    let prevD = this.intrinsicEndpointDistance(thetaPoly, prevS);
+    if (Math.abs(prevD - chordLen) < 1e-6) {
+      return { length: prevS, scale: 1.0 };
+    }
+
+    let bestS = prevS;
+    let bestD = prevD;
+
+    for (let i = 1; i <= scanCount; i++) {
+      const s = chordLen + i * ds;
+      const d = this.intrinsicEndpointDistance(thetaPoly, s);
+      if (d > bestD) {
+        bestD = d;
+        bestS = s;
+      }
+      if (prevD < chordLen && d >= chordLen) {
+        let lo = prevS;
+        let hi = s;
+        for (let iter = 0; iter < 40; iter++) {
+          const mid = 0.5 * (lo + hi);
+          const dm = this.intrinsicEndpointDistance(thetaPoly, mid);
+          if (dm < chordLen) lo = mid;
+          else hi = mid;
+        }
+        return { length: 0.5 * (lo + hi), scale: 1.0 };
+      }
+      prevS = s;
+      prevD = d;
+    }
+
+    const scale = bestD > 1e-9 ? chordLen / bestD : 1.0;
+    return { length: bestS, scale };
+  }
+
   public static evaluateSegment(seg: CurveSegment, steps: number): EvaluatedCurve {
     const isClosed = this.isSegmentClosed(seg);
     const poly = Polynomial.fromConfig(seg.curvature);
     const nSteps = Math.max(8, steps);
+
+    if (poly.hasHigherOrderTerms()) {
+      const thetaPoly = poly.integrateIndefinite();
+      const p0 = seg.start_point;
+
+      if (isClosed) {
+        const k0 = poly.eval(0);
+        const length = Math.abs(k0) > 1e-6 ? (2 * Math.PI) / Math.abs(k0) : 2 * Math.PI;
+        const local = this.integrateIntrinsicXY(thetaPoly, length, nSteps);
+        const points: EvaluatedCurvePoint[] = local.map((pt) => ({
+          position: { x: p0[0] + pt.x, y: p0[1] + pt.y, z: p0[2] },
+          tangent: { x: Math.cos(pt.theta), y: Math.sin(pt.theta), z: 0 },
+          normal: { x: -Math.sin(pt.theta), y: Math.cos(pt.theta), z: 0 },
+          binormal: { x: 0, y: 0, z: 1 },
+          s: pt.s,
+        }));
+        return { points, totalLength: length, isClosed: true };
+      }
+
+      const p1 = seg.end_point!;
+      const dx = p1[0] - p0[0];
+      const dy = p1[1] - p0[1];
+      const dz = p1[2] - p0[2];
+      const chordLen = Math.hypot(dx, dy, dz) || 1e-6;
+
+      const e1: [number, number, number] = [dx / chordLen, dy / chordLen, dz / chordLen];
+      let e2: [number, number, number];
+      if (Math.abs(dz) < 1e-6) {
+        e2 = [-e1[1], e1[0], 0];
+      } else {
+        const up: [number, number, number] = Math.abs(e1[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0];
+        const rx = up[1] * e1[2] - up[2] * e1[1];
+        const ry = up[2] * e1[0] - up[0] * e1[2];
+        const rz = up[0] * e1[1] - up[1] * e1[0];
+        const rLen = Math.hypot(rx, ry, rz) || 1e-6;
+        e2 = [rx / rLen, ry / rLen, rz / rLen];
+      }
+      const binormal = {
+        x: e1[1] * e2[2] - e1[2] * e2[1],
+        y: e1[2] * e2[0] - e1[0] * e2[2],
+        z: e1[0] * e2[1] - e1[1] * e2[0],
+      };
+
+      const { length: rawLen, scale } = this.solveIntrinsicArcLength(thetaPoly, chordLen);
+      const local = this.integrateIntrinsicXY(thetaPoly, rawLen, nSteps);
+      const last = local[local.length - 1];
+      const alignAngle = -Math.atan2(last.y, last.x);
+      const ca = Math.cos(alignAngle);
+      const sa = Math.sin(alignAngle);
+
+      const points: EvaluatedCurvePoint[] = local.map((pt) => {
+        const rx = (pt.x * ca - pt.y * sa) * scale;
+        const ry = (pt.x * sa + pt.y * ca) * scale;
+        const tAng = pt.theta + alignAngle;
+        const tx = Math.cos(tAng);
+        const ty = Math.sin(tAng);
+        const nx = -ty;
+        const ny = tx;
+        return {
+          position: {
+            x: p0[0] + rx * e1[0] + ry * e2[0],
+            y: p0[1] + rx * e1[1] + ry * e2[1],
+            z: p0[2] + rx * e1[2] + ry * e2[2],
+          },
+          tangent: {
+            x: tx * e1[0] + ty * e2[0],
+            y: tx * e1[1] + ty * e2[1],
+            z: tx * e1[2] + ty * e2[2],
+          },
+          normal: {
+            x: nx * e1[0] + ny * e2[0],
+            y: nx * e1[1] + ny * e2[1],
+            z: nx * e1[2] + ny * e2[2],
+          },
+          binormal,
+          s: pt.s * scale,
+        };
+      });
+
+      return { points, totalLength: rawLen * scale, isClosed: false };
+    }
 
     if (isClosed) {
       const k0 = poly.eval(0);
@@ -505,8 +693,10 @@ export class VmlEngine {
         let a0 = Math.atan2(p0[1] - centerY, p0[0] - centerX);
         let a1 = Math.atan2(p1[1] - centerY, p1[0] - centerX);
 
-        if (a1 < a0) {
+        if (k0 > 0 && a1 < a0) {
           a1 += 2.0 * Math.PI;
+        } else if (k0 < 0 && a1 > a0) {
+          a1 -= 2.0 * Math.PI;
         }
 
         const arcLength = radius * Math.abs(a1 - a0);

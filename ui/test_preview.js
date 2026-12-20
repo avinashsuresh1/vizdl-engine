@@ -2602,6 +2602,64 @@ for (const [label, box] of [['static', scaledStatic], ['animated', scaledAnim]])
 }
 console.log('✓ Spec parity verified: mode="revolve", tilt_angle/trace_angle, component/mesh/scene scale & GA rotation');
 
+// --- Testing Intrinsic Curvature Polynomial Integration (Clothoids / Higher-Order) ---
+const eulerCurve = VmlEngine.evaluateCurve({
+  start_point: [0, 0, 0],
+  end_point: [4, 0, 0],
+  curvature: [0.0, 0.05],
+}, 64);
+if (eulerCurve.totalLength <= 4.0) {
+  throw new Error(`Euler spiral must exceed chord length 4.0, got ${eulerCurve.totalLength}`);
+}
+const eulerEnd = eulerCurve.points[eulerCurve.points.length - 1].position;
+if (Math.hypot(eulerEnd.x - 4, eulerEnd.y, eulerEnd.z) > 1e-5) {
+  throw new Error(`Euler spiral endpoint mismatch: (${eulerEnd.x}, ${eulerEnd.y}, ${eulerEnd.z})`);
+}
+const maxDeflection = Math.max(...eulerCurve.points.map((p) => Math.abs(p.position.y)));
+if (maxDeflection <= 0.18) {
+  throw new Error(`Euler spiral collapsed near straight line: maxDeflection=${maxDeflection}`);
+}
+const midIdx = Math.floor(eulerCurve.points.length / 2);
+const pPrev = eulerCurve.points[midIdx - 1];
+const pNext = eulerCurve.points[midIdx + 1];
+let dTheta = Math.atan2(pNext.tangent.y, pNext.tangent.x) - Math.atan2(pPrev.tangent.y, pPrev.tangent.x);
+while (dTheta > Math.PI) dTheta -= 2 * Math.PI;
+while (dTheta < -Math.PI) dTheta += 2 * Math.PI;
+const kappaMeas = dTheta / (pNext.s - pPrev.s);
+const kappaExp = 0.05 * eulerCurve.points[midIdx].s;
+if (Math.abs(kappaMeas - kappaExp) > 1e-2) {
+  throw new Error(`Euler spiral curvature mismatch: measured=${kappaMeas}, expected=${kappaExp}`);
+}
+
+const tightClothoid = VmlEngine.evaluateCurve({
+  start_point: [0, 0, 0],
+  end_point: [5, 2.5, 0],
+  curvature: [0.0, 0.2],
+}, 64);
+const tcEnd = tightClothoid.points[tightClothoid.points.length - 1].position;
+if (Math.hypot(tcEnd.x - 5, tcEnd.y - 2.5, tcEnd.z) > 1e-5 || tightClothoid.totalLength <= 5.59) {
+  throw new Error(`Tight clothoid failed endpoint/length check: len=${tightClothoid.totalLength}`);
+}
+
+const polyTermsCurve = VmlEngine.evaluateCurve({
+  start_point: [0, 0, 0],
+  end_point: [4, 0, 0],
+  curvature: [{ power: 1, coeff: 0.05 }],
+}, 64);
+if (Math.abs(polyTermsCurve.totalLength - eulerCurve.totalLength) > 1e-12) {
+  throw new Error('PolyTerm curvature length must match dense array curvature');
+}
+
+const negArc = VmlEngine.evaluateCurve({
+  start_point: [0, 0, 0],
+  end_point: [1, 0, 0],
+  curvature: -1.0,
+}, 32);
+if (Math.abs(negArc.totalLength - Math.PI / 3) > 1e-4) {
+  throw new Error(`Negative curvature arc expected length pi/3, got ${negArc.totalLength}`);
+}
+console.log('✓ Intrinsic curvature polynomials (clothoids, PolyTerm, 3D alignment, negative arc) verified');
+
 console.log('\nALL BUFFER GENERATION, MATERIAL INHERITANCE, UNIFIED LIGHT SYSTEM, ANIMATION & NATIVE WEBGPU DETERMINISTIC TESTS PASSED!');
 
 
