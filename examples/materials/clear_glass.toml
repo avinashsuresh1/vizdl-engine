@@ -1,8 +1,8 @@
 name = "ClearGlass"
 description = "Optically pure transparent glass with wide bandgap and zero bulk scattering"
 plasma_energy = 0.0
-damping = 0.0
-eps_inf = 2.28
+electron_damping = 0.0
+refractive_index = 1.51
 energy_gap = 9.0
 roughness = 0.02
 scattering = 0.0

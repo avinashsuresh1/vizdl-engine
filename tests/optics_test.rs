@@ -22,8 +22,8 @@ fn test_glossy_red_gpu_material_linear_albedo() {
 name = "GlossyRed"
 description = "Opaque pigmented dielectric polymer with selective blue-green absorption"
 plasma_energy = 0.0
-damping = 0.0
-eps_inf = 2.25
+electron_damping = 0.0
+refractive_index = 1.5
 energy_gap = 2.05
 roughness = 0.15
 scattering = 800.0
@@ -120,8 +120,8 @@ fn test_metallic_conductors_drude_properties() {
     let metal_toml = r##"
 name = "PolishedMetal"
 plasma_energy = 9.0
-damping = 0.02
-eps_inf = 3.7
+electron_damping = 0.02
+refractive_index = 1.924
 energy_gap = 3.9
 roughness = 0.05
 scattering = 0.0
@@ -132,7 +132,7 @@ scattering = 0.0
     assert_eq!(std::mem::size_of::<GpuMaterial>(), 64);
     assert_eq!(gpu_mat.plasma_energy, 9.0);
     assert_eq!(gpu_mat.damping, 0.02);
-    assert_eq!(gpu_mat.eps_inf, 3.7);
+    assert!((gpu_mat.eps_inf - 1.924 * 1.924).abs() < 1e-4);
     assert_eq!(gpu_mat.energy_gap, 3.9);
     assert!(gpu_mat.transmission < 1e-6);
     assert!(gpu_mat.opacity > 0.999);
@@ -156,8 +156,8 @@ fn test_excited_material_radiant_emission() {
     let excited_toml = r##"
 name = "ExcitedRuby"
 plasma_energy = 0.0
-damping = 0.0
-eps_inf = 2.25
+electron_damping = 0.0
+refractive_index = 1.5
 energy_gap = 2.05
 roughness = 0.15
 scattering = 800.0
@@ -187,7 +187,7 @@ fn test_dump_all_material_properties() {
         println!(
             "{:<16} wp={:<4.1} g={:<4.2} ei={:<4.2} Eg={:<4.2} r={:<4.2} s={:<6.1} | Albedo=[{:.3}, {:.3}, {:.3}] | R={:.3} T={:.3} A={:.3} IOR={:.3}",
             name,
-            mat.plasma_energy, mat.damping, mat.eps_inf, mat.energy_gap, mat.roughness, mat.scattering,
+            mat.plasma_energy, mat.electron_damping, mat.refractive_index, mat.energy_gap, mat.roughness, mat.scattering,
             gpu_mat.albedo[0], gpu_mat.albedo[1], gpu_mat.albedo[2],
             mat.get_reflectivity(), mat.get_transmission(), mat.get_absorption(), mat.get_ior()
         );

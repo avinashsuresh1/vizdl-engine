@@ -87,8 +87,8 @@ export class VmlEngine {
     const optical = this.resolveOpticalProperties(mat, _config);
     return {
       plasma_energy: typeof mat.plasma_energy === 'number' ? Math.max(0.0, mat.plasma_energy) : 0.0,
-      damping: typeof mat.damping === 'number' ? Math.max(0.0, mat.damping) : 0.0,
-      eps_inf: typeof mat.eps_inf === 'number' ? Math.max(1.0, mat.eps_inf) : 2.25,
+      electron_damping: typeof mat.electron_damping === 'number' ? Math.max(0.0, mat.electron_damping) : 0.0,
+      refractive_index: typeof mat.refractive_index === 'number' ? Math.max(1.0, mat.refractive_index) : 1.5,
       energy_gap: typeof mat.energy_gap === 'number'
         ? Math.max(0.0, mat.energy_gap)
         : (typeof mat.bandgap === 'number' ? Math.max(0.0, mat.bandgap) : 9.0),
@@ -111,8 +111,9 @@ export class VmlEngine {
     _config: VisualConfig = VisualConfig.getActiveConfig()
   ): OpticalProperties {
     const wp = typeof matOrApp?.plasma_energy === 'number' ? Math.max(0.0, matOrApp.plasma_energy) : 0.0;
-    const gamma = typeof matOrApp?.damping === 'number' ? Math.max(0.0, matOrApp.damping) : 0.0;
-    const epsInf = typeof matOrApp?.eps_inf === 'number' ? Math.max(1.0, matOrApp.eps_inf) : 2.25;
+    const gamma = typeof matOrApp?.electron_damping === 'number' ? Math.max(0.0, matOrApp.electron_damping) : 0.0;
+    const nStatic = typeof matOrApp?.refractive_index === 'number' ? Math.max(1.0, matOrApp.refractive_index) : 1.5;
+    const epsInf = nStatic * nStatic;
     const eg = typeof matOrApp?.energy_gap === 'number'
       ? Math.max(0.0, matOrApp.energy_gap)
       : (typeof matOrApp?.bandgap === 'number' ? Math.max(0.0, matOrApp.bandgap) : 9.0);
@@ -175,7 +176,7 @@ export class VmlEngine {
     // 7. Color resolution from the unified 7-parameter complex refractive index
     const hasPhysical = matOrApp && (
       typeof matOrApp.plasma_energy === 'number' ||
-      typeof matOrApp.eps_inf === 'number' ||
+      typeof matOrApp.refractive_index === 'number' ||
       typeof matOrApp.energy_gap === 'number' ||
       typeof matOrApp.bandgap === 'number'
     );
@@ -1848,8 +1849,8 @@ export class VmlEngine {
         count: indices.length,
         appearance: {
           plasma_energy: typeof materialDef.plasma_energy === 'number' ? Math.max(0.0, materialDef.plasma_energy) : 0.0,
-          damping: typeof materialDef.damping === 'number' ? Math.max(0.0, materialDef.damping) : 0.0,
-          eps_inf: typeof materialDef.eps_inf === 'number' ? Math.max(1.0, materialDef.eps_inf) : 2.25,
+          electron_damping: typeof materialDef.electron_damping === 'number' ? Math.max(0.0, materialDef.electron_damping) : 0.0,
+          refractive_index: typeof materialDef.refractive_index === 'number' ? Math.max(1.0, materialDef.refractive_index) : 1.5,
           energy_gap: typeof materialDef.energy_gap === 'number'
             ? Math.max(0.0, materialDef.energy_gap)
             : (typeof materialDef.bandgap === 'number' ? Math.max(0.0, materialDef.bandgap) : 9.0),
@@ -1896,8 +1897,8 @@ export class VmlEngine {
         name: 'DarkSlate',
         description: 'Dense carbonaceous mineral composite with strong absorption',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.56,
+        electron_damping: 0.0,
+        refractive_index: 1.6,
         energy_gap: 1.2,
         roughness: 0.55,
         scattering: 900.0,
@@ -1906,8 +1907,8 @@ export class VmlEngine {
         name: 'MatteWhite',
         description: 'Thermal protective ceramic white coating',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.40,
+        electron_damping: 0.0,
+        refractive_index: 1.549,
         energy_gap: 9.0,
         roughness: 0.85,
         scattering: 1000.0,
@@ -1916,8 +1917,8 @@ export class VmlEngine {
         name: 'GlossyRed',
         description: 'Opaque pigmented dielectric polymer with selective blue-green absorption',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.25,
+        electron_damping: 0.0,
+        refractive_index: 1.5,
         energy_gap: 2.05,
         roughness: 0.15,
         scattering: 800.0,
@@ -1926,8 +1927,8 @@ export class VmlEngine {
         name: 'PolishedMetal',
         description: 'Polished silver-like conductor with high Drude plasma energy',
         plasma_energy: 9.0,
-        damping: 0.02,
-        eps_inf: 3.7,
+        electron_damping: 0.02,
+        refractive_index: 1.924,
         energy_gap: 3.9,
         roughness: 0.05,
         scattering: 0.0,
@@ -1936,8 +1937,8 @@ export class VmlEngine {
         name: 'RadiantSun',
         description: 'Active matter with maximum quantum electronic pumping',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 1.0,
+        electron_damping: 0.0,
+        refractive_index: 1.0,
         energy_gap: 2.6,
         roughness: 0.55,
         scattering: 1000.0,
@@ -1947,8 +1948,8 @@ export class VmlEngine {
         name: 'SkyBlue',
         description: 'Vibrant sky-blue coated dielectric',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.25,
+        electron_damping: 0.0,
+        refractive_index: 1.5,
         energy_gap: 2.8,
         roughness: 0.25,
         scattering: 700.0,
@@ -1958,8 +1959,8 @@ export class VmlEngine {
         name: 'AmberResin',
         description: 'Warm organic dielectric polymer with selective blue-absorption bandgap',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.37,
+        electron_damping: 0.0,
+        refractive_index: 1.539,
         energy_gap: 2.15,
         roughness: 0.12,
         scattering: 0.0,
@@ -1968,8 +1969,8 @@ export class VmlEngine {
         name: 'AmberResin',
         description: 'Warm organic dielectric polymer with selective blue-absorption bandgap',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.37,
+        electron_damping: 0.0,
+        refractive_index: 1.539,
         energy_gap: 2.15,
         roughness: 0.12,
         scattering: 0.0,
@@ -1978,8 +1979,8 @@ export class VmlEngine {
         name: 'Emerald',
         description: 'Vibrant emerald green coating',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.46,
+        electron_damping: 0.0,
+        refractive_index: 1.568,
         energy_gap: 2.5,
         roughness: 0.2,
         scattering: 600.0,
@@ -1989,8 +1990,8 @@ export class VmlEngine {
         name: 'Gold',
         description: 'Noble metal with Drude plasma reflection and 5d->6s interband absorption',
         plasma_energy: 9.0,
-        damping: 0.07,
-        eps_inf: 9.8,
+        electron_damping: 0.07,
+        refractive_index: 3.13,
         energy_gap: 2.4,
         roughness: 0.08,
         scattering: 0.0,
@@ -1999,8 +2000,8 @@ export class VmlEngine {
         name: 'ClearGlass',
         description: 'Optically pure transparent glass',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.28,
+        electron_damping: 0.0,
+        refractive_index: 1.51,
         energy_gap: 9.0,
         roughness: 0.02,
         scattering: 0.0,
@@ -2009,8 +2010,8 @@ export class VmlEngine {
         name: 'FrostedGlass',
         description: 'Translucent diffusing frosted glass',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.28,
+        electron_damping: 0.0,
+        refractive_index: 1.51,
         energy_gap: 9.0,
         roughness: 0.4,
         scattering: 40.0,
@@ -2019,8 +2020,8 @@ export class VmlEngine {
         name: 'TintedGlass',
         description: 'Solar radiation filtered tinted glass',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.28,
+        electron_damping: 0.0,
+        refractive_index: 1.51,
         energy_gap: 2.45,
         roughness: 0.02,
         scattering: 0.0,
@@ -2029,8 +2030,8 @@ export class VmlEngine {
         name: 'Diamond',
         description: 'Brilliant optical diamond crystal with high refractive index',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 5.84,
+        electron_damping: 0.0,
+        refractive_index: 2.417,
         energy_gap: 5.5,
         roughness: 0.01,
         scattering: 0.0,
@@ -2039,8 +2040,8 @@ export class VmlEngine {
         name: 'Titanium',
         description: 'Aerospace conductor titanium alloy with damped metallic reflectance',
         plasma_energy: 11.2,
-        damping: 1.1,
-        eps_inf: 4.5,
+        electron_damping: 1.1,
+        refractive_index: 2.121,
         energy_gap: 0.0,
         roughness: 0.35,
         scattering: 0.0,
@@ -2049,8 +2050,8 @@ export class VmlEngine {
         name: 'FusedQuartz',
         description: 'Optically pure fused silica glass with wide UV bandgap',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.12,
+        electron_damping: 0.0,
+        refractive_index: 1.456,
         energy_gap: 9.0,
         roughness: 0.02,
         scattering: 0.0,
@@ -2059,8 +2060,8 @@ export class VmlEngine {
         name: 'AmberResin',
         description: 'Warm organic dielectric polymer with selective blue-absorption bandgap',
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.37,
+        electron_damping: 0.0,
+        refractive_index: 1.539,
         energy_gap: 2.15,
         roughness: 0.12,
         scattering: 0.0,

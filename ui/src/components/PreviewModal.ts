@@ -120,8 +120,8 @@ export class PreviewModal {
         (normalizedPath.includes('/materials/') ||
           normalizedPath.startsWith('materials/') ||
           (parsed.plasma_energy !== undefined ||
-            parsed.damping !== undefined ||
-            parsed.eps_inf !== undefined ||
+            parsed.electron_damping !== undefined ||
+            parsed.refractive_index !== undefined ||
             parsed.scattering !== undefined ||
             parsed.roughness !== undefined ||
             parsed.energy_gap !== undefined ||

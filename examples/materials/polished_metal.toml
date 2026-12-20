@@ -1,8 +1,8 @@
 name = "PolishedMetal"
 description = "Polished silver-like conductor with high Drude plasma energy and low damping"
 plasma_energy = 9.0
-damping = 0.02
-eps_inf = 3.7
+electron_damping = 0.02
+refractive_index = 1.924
 energy_gap = 3.9
 roughness = 0.05
 scattering = 0.0

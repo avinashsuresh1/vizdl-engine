@@ -166,8 +166,8 @@ export class Editor {
         normPath.includes('/materials/') ||
         normPath.startsWith('materials/') ||
         parsed.plasma_energy !== undefined ||
-        parsed.damping !== undefined ||
-        parsed.eps_inf !== undefined ||
+        parsed.electron_damping !== undefined ||
+        parsed.refractive_index !== undefined ||
         parsed.energy_gap !== undefined ||
         parsed.bandgap !== undefined ||
         parsed.scattering !== undefined ||
@@ -175,14 +175,14 @@ export class Editor {
       ) {
         if (
           parsed.plasma_energy === undefined &&
-          parsed.damping === undefined &&
-          parsed.eps_inf === undefined &&
+          parsed.electron_damping === undefined &&
+          parsed.refractive_index === undefined &&
           parsed.energy_gap === undefined &&
           parsed.bandgap === undefined &&
           parsed.roughness === undefined &&
           parsed.scattering === undefined
         ) {
-          throw new Error("Material must define physical properties ('plasma_energy', 'damping', 'eps_inf', 'energy_gap', 'roughness', 'scattering')");
+          throw new Error("Material must define physical properties ('plasma_energy', 'electron_damping', 'refractive_index', 'energy_gap', 'roughness', 'scattering')");
         }
         this.setStatus('Valid VizDL v1.1 Physical Material Specification', 'success');
       }

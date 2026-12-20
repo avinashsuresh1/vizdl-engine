@@ -32,13 +32,13 @@ description = "VizDL v1.1 7-parameter physical domain boundaries"
 min = 0.0
 max = 20.0
 
-[properties.damping]
+[properties.electron_damping]
 min = 0.0
 max = 5.0
 
-[properties.eps_inf]
+[properties.refractive_index]
 min = 1.0
-max = 20.0
+max = 5.0
 
 [properties.energy_gap]
 min = 0.0
@@ -59,8 +59,8 @@ max = 1.0
     let config = VisualConfig::from_toml(toml_str).expect("Failed to parse VisualConfig");
     assert_eq!(config.name, "StandardPhysicalDomain");
     assert_eq!(config.get_bounds("plasma_energy"), PropertyBounds::new(0.0, 20.0));
-    assert_eq!(config.get_bounds("damping"), PropertyBounds::new(0.0, 5.0));
-    assert_eq!(config.get_bounds("eps_inf"), PropertyBounds::new(1.0, 20.0));
+    assert_eq!(config.get_bounds("electron_damping"), PropertyBounds::new(0.0, 5.0));
+    assert_eq!(config.get_bounds("refractive_index"), PropertyBounds::new(1.0, 5.0));
     assert_eq!(config.get_bounds("energy_gap"), PropertyBounds::new(0.0, 10.0));
     assert_eq!(config.get_bounds("roughness"), PropertyBounds::new(0.0, 1.0));
     assert_eq!(config.get_bounds("scattering"), PropertyBounds::new(0.0, 1000.0));
@@ -72,8 +72,8 @@ fn test_visual_toml_file_loads_at_root_with_seven_properties() {
     let config = VisualConfig::load_or_default();
     assert_eq!(config.name, "VisualWorld");
     assert_eq!(config.get_bounds("plasma_energy"), PropertyBounds::new(0.0, 20.0));
-    assert_eq!(config.get_bounds("damping"), PropertyBounds::new(0.0, 5.0));
-    assert_eq!(config.get_bounds("eps_inf"), PropertyBounds::new(1.0, 20.0));
+    assert_eq!(config.get_bounds("electron_damping"), PropertyBounds::new(0.0, 5.0));
+    assert_eq!(config.get_bounds("refractive_index"), PropertyBounds::new(1.0, 5.0));
     assert_eq!(config.get_bounds("energy_gap"), PropertyBounds::new(0.0, 10.0));
     assert_eq!(config.get_bounds("roughness"), PropertyBounds::new(0.0, 1.0));
     assert_eq!(config.get_bounds("scattering"), PropertyBounds::new(0.0, 1000.0));
@@ -83,14 +83,14 @@ fn test_visual_toml_file_loads_at_root_with_seven_properties() {
 #[test]
 fn test_config_file_overrides_code_level_defaults() {
     use vml_core::visual::{
-        DEFAULT_DAMPING_MAX_EV, DEFAULT_ENERGY_GAP_MAX_EV, DEFAULT_EPS_INF_MAX,
+        DEFAULT_ELECTRON_DAMPING_MAX_EV, DEFAULT_ENERGY_GAP_MAX_EV, DEFAULT_REFRACTIVE_INDEX_MAX,
         DEFAULT_EXCITATION_MAX_FRACTION, DEFAULT_PLASMA_ENERGY_MAX_EV,
         DEFAULT_ROUGHNESS_MAX_SLOPE, DEFAULT_SCATTERING_MAX_PER_M,
     };
 
     assert_eq!(DEFAULT_PLASMA_ENERGY_MAX_EV, 20.0);
-    assert_eq!(DEFAULT_DAMPING_MAX_EV, 5.0);
-    assert_eq!(DEFAULT_EPS_INF_MAX, 20.0);
+    assert_eq!(DEFAULT_ELECTRON_DAMPING_MAX_EV, 5.0);
+    assert_eq!(DEFAULT_REFRACTIVE_INDEX_MAX, 5.0);
     assert_eq!(DEFAULT_ENERGY_GAP_MAX_EV, 10.0);
     assert_eq!(DEFAULT_ROUGHNESS_MAX_SLOPE, 1.0);
     assert_eq!(DEFAULT_SCATTERING_MAX_PER_M, 1000.0);
@@ -105,8 +105,8 @@ max = 12.0
     let config = VisualConfig::from_toml(partial_toml).expect("Failed to parse partial TOML");
     assert_eq!(config.get_bounds("energy_gap").max, 12.0);
     assert_eq!(config.get_bounds("plasma_energy").max, DEFAULT_PLASMA_ENERGY_MAX_EV);
-    assert_eq!(config.get_bounds("damping").max, DEFAULT_DAMPING_MAX_EV);
-    assert_eq!(config.get_bounds("eps_inf").max, DEFAULT_EPS_INF_MAX);
+    assert_eq!(config.get_bounds("electron_damping").max, DEFAULT_ELECTRON_DAMPING_MAX_EV);
+    assert_eq!(config.get_bounds("refractive_index").max, DEFAULT_REFRACTIVE_INDEX_MAX);
     assert_eq!(config.get_bounds("scattering").max, DEFAULT_SCATTERING_MAX_PER_M);
 }
 

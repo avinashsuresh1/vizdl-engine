@@ -1,8 +1,8 @@
 //! Condensed-Matter Physical Optics Kernel for VizDL v1.1.
 //!
 //! Resolves the minimal 7-parameter analytic material model
-//! (`plasma_energy`, `damping`, `eps_inf`, `energy_gap`, `roughness`, `scattering`, `excitation`)
-//! directly into a 64-byte GPU uniform struct with strict Linear-sRGB radiometry.
+//! (`plasma_energy`, `electron_damping`, `refractive_index`, `energy_gap`, `roughness`, `scattering`, `excitation`)
+//! directly into a 64-byte GPU uniform struct (`eps_inf = refractive_index^2`) with strict Linear-sRGB radiometry.
 
 use bytemuck::{Pod, Zeroable};
 use crate::constants::{
@@ -107,8 +107,8 @@ impl GpuMaterial {
 
         let roughness = config.get_roughness() as f32;
         let plasma_energy = config.plasma_energy.max(0.0) as f32;
-        let damping = config.damping.max(0.0) as f32;
-        let eps_inf = config.eps_inf.max(1.0) as f32;
+        let damping = config.electron_damping.max(0.0) as f32;
+        let eps_inf = config.get_eps_inf() as f32;
         let energy_gap = config.energy_gap.max(0.0) as f32;
         let scattering = config.scattering.max(0.0) as f32;
         let transmission = config.get_transmission() as f32;

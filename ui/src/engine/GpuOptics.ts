@@ -149,8 +149,8 @@ export class GpuMaterial {
       emissive,
       excitation: optical.excitation,
       plasma_energy: typeof appearance?.plasma_energy === 'number' ? appearance.plasma_energy : 0.0,
-      damping: typeof appearance?.damping === 'number' ? appearance.damping : 0.0,
-      eps_inf: typeof appearance?.eps_inf === 'number' ? appearance.eps_inf : 2.25,
+      damping: typeof appearance?.electron_damping === 'number' ? appearance.electron_damping : 0.0,
+      eps_inf: typeof appearance?.refractive_index === 'number' ? Math.max(1.0, appearance.refractive_index) ** 2 : 2.25,
       energy_gap: typeof appearance?.energy_gap === 'number'
         ? appearance.energy_gap
         : (typeof appearance?.bandgap === 'number' ? appearance.bandgap : 9.0),

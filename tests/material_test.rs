@@ -10,8 +10,8 @@ fn test_material_toml_parsing_and_defaults() {
         description = "Aerospace heat shield titanium alloy"
         color = "#475569"
         plasma_energy = 9.0
-        damping = 0.05
-        eps_inf = 3.7
+        electron_damping = 0.05
+        refractive_index = 1.924
         energy_gap = 3.9
         roughness = 0.10
         scattering = 0.0
@@ -20,8 +20,9 @@ fn test_material_toml_parsing_and_defaults() {
     assert_eq!(mat.name.as_str(), "TitaniumShield");
     assert_eq!(mat.description.as_deref(), Some("Aerospace heat shield titanium alloy"));
     assert_eq!(mat.plasma_energy, 9.0);
-    assert_eq!(mat.damping, 0.05);
-    assert_eq!(mat.eps_inf, 3.7);
+    assert_eq!(mat.electron_damping, 0.05);
+    assert_eq!(mat.refractive_index, 1.924);
+    assert!((mat.get_eps_inf() - 1.924 * 1.924).abs() < 1e-12);
     assert_eq!(mat.energy_gap, 3.9);
     assert_eq!(mat.roughness, 0.10);
     assert_eq!(mat.scattering, 0.0);
@@ -42,8 +43,8 @@ name: TitaniumShield
 description: Aerospace heat shield titanium alloy
 color: "#475569"
 plasma_energy: 9.0
-damping: 0.05
-eps_inf: 3.7
+electron_damping: 0.05
+refractive_index: 1.924
 energy_gap: 3.9
 roughness: 0.10
 scattering: 0.0
@@ -51,8 +52,9 @@ scattering: 0.0
     let mat = MaterialConfig::from_yaml(yaml).expect("Failed to parse material YAML");
     assert_eq!(mat.name.as_str(), "TitaniumShield");
     assert_eq!(mat.plasma_energy, 9.0);
-    assert_eq!(mat.damping, 0.05);
-    assert_eq!(mat.eps_inf, 3.7);
+    assert_eq!(mat.electron_damping, 0.05);
+    assert_eq!(mat.refractive_index, 1.924);
+    assert!((mat.get_eps_inf() - 1.924 * 1.924).abs() < 1e-12);
     assert_eq!(mat.energy_gap, 3.9);
     assert_eq!(mat.roughness, 0.10);
     assert!(mat.get_reflectivity() > 0.85);
@@ -107,8 +109,8 @@ path:
             name: "SolarBlue".to_string(),
             description: None,
             plasma_energy: 9.0,
-            damping: 0.03,
-            eps_inf: 3.7,
+            electron_damping: 0.03,
+            refractive_index: 1.924,
             energy_gap: 3.9,
             roughness: 0.1,
             scattering: 0.0,
@@ -245,10 +247,10 @@ fn test_material_excitation_and_validation() {
     assert_eq!(over_excited.get_excitation(), 1.0);
 
     let bad_eps = MaterialConfig {
-        eps_inf: 0.5, // Invalid: < 1.0
+        refractive_index: 0.5, // Invalid: < 1.0
         ..Default::default()
     };
-    assert!(bad_eps.validate_with_config(&config).is_err(), "eps_inf < 1.0 must fail validation");
+    assert!(bad_eps.validate_with_config(&config).is_err(), "refractive_index < 1.0 must fail validation");
 
     let bad_wp = MaterialConfig {
         plasma_energy: -1.0,
@@ -268,7 +270,7 @@ fn test_all_toml_materials_are_valid_v1_1_7_param_colorless_materials() {
         if path.extension().and_then(|e| e.to_str()) == Some("toml") {
             let content = std::fs::read_to_string(&path).expect("Failed to read material toml");
             assert!(!content.contains("electron_density"), "{:?} still contains legacy electron_density", path);
-            for key in ["plasma_energy", "damping", "eps_inf", "energy_gap", "roughness", "scattering"] {
+            for key in ["plasma_energy", "electron_damping", "refractive_index", "energy_gap", "roughness", "scattering"] {
                 assert!(content.contains(key), "{:?} missing required v1.1 parameter '{}'", path, key);
             }
 
@@ -297,8 +299,8 @@ fn test_scattering_continuously_transitions_clear_to_opaque() {
     let clear = MaterialConfig {
         name: "Clear".to_string(),
         plasma_energy: 0.0,
-        damping: 0.0,
-        eps_inf: 2.25,
+        electron_damping: 0.0,
+        refractive_index: 1.5,
         energy_gap: 9.0,
         roughness: 0.1,
         scattering: 0.0,

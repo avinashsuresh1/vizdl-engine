@@ -1,8 +1,8 @@
 name = "Diamond"
 description = "Brilliant optical diamond crystal with high refractive index (n ~ 2.417)"
 plasma_energy = 0.0
-damping = 0.0
-eps_inf = 5.84
+electron_damping = 0.0
+refractive_index = 2.417
 energy_gap = 5.5
 roughness = 0.01
 scattering = 0.0

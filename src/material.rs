@@ -11,10 +11,10 @@ pub struct MaterialConfig {
     pub plasma_energy: f64,
     /// Electronic collision / Drude damping rate ($\hbar\gamma$) in eV (`>= 0.0`).
     #[serde(default)]
-    pub damping: f64,
-    /// High-frequency bound-electron background permittivity ($\epsilon_\infty \ge 1.0$).
-    #[serde(default = "default_eps_inf")]
-    pub eps_inf: f64,
+    pub electron_damping: f64,
+    /// High-frequency bound-electron background refractive index ($n \ge 1.0$; squared internally to $\epsilon_\infty = n^2$).
+    #[serde(default = "default_refractive_index")]
+    pub refractive_index: f64,
     /// Interband / absorption onset energy ($E_g$) in eV (`>= 0.0`).
     #[serde(default = "default_energy_gap", alias = "bandgap")]
     pub energy_gap: f64,
@@ -31,8 +31,8 @@ pub struct MaterialConfig {
     pub color: Option<ColorValue>,
 }
 
-fn default_eps_inf() -> f64 {
-    2.25
+fn default_refractive_index() -> f64 {
+    1.5
 }
 
 fn default_energy_gap() -> f64 {
@@ -49,8 +49,8 @@ impl Default for MaterialConfig {
             name: "default_material".to_string(),
             description: None,
             plasma_energy: 0.0,
-            damping: 0.0,
-            eps_inf: 2.25,
+            electron_damping: 0.0,
+            refractive_index: 1.5,
             energy_gap: 9.0,
             roughness: 0.5,
             scattering: 0.0,
@@ -61,6 +61,12 @@ impl Default for MaterialConfig {
 }
 
 impl MaterialConfig {
+    /// Squares `refractive_index` to obtain high-frequency permittivity $\epsilon_\infty = n^2$.
+    pub fn get_eps_inf(&self) -> f64 {
+        let n = self.refractive_index.max(1.0);
+        n * n
+    }
+
     pub fn get_excitation(&self) -> f64 {
         self.excitation.unwrap_or(0.0).clamp(0.0, 1.0)
     }
@@ -89,8 +95,8 @@ impl MaterialConfig {
     pub fn validate_with_config(&self, config: &crate::visual::VisualConfig) -> Result<(), String> {
         let checks = [
             ("plasma_energy", self.plasma_energy),
-            ("damping", self.damping),
-            ("eps_inf", self.eps_inf),
+            ("electron_damping", self.electron_damping),
+            ("refractive_index", self.refractive_index),
             ("energy_gap", self.energy_gap),
             ("roughness", self.roughness),
             ("scattering", self.scattering),
@@ -114,8 +120,8 @@ impl MaterialConfig {
         } else {
             crate::ga::drude_interband_spectral_rgb(
                 self.plasma_energy,
-                self.damping,
-                self.eps_inf,
+                self.electron_damping,
+                self.get_eps_inf(),
                 self.energy_gap,
             )
         }
@@ -124,8 +130,8 @@ impl MaterialConfig {
     pub fn get_ior(&self) -> f64 {
         crate::ga::drude_interband_photopic_ior(
             self.plasma_energy,
-            self.damping,
-            self.eps_inf,
+            self.electron_damping,
+            self.get_eps_inf(),
             self.energy_gap,
         )
     }
@@ -133,8 +139,8 @@ impl MaterialConfig {
     pub fn get_reflectivity(&self) -> f64 {
         crate::ga::drude_interband_photopic_reflectance(
             self.plasma_energy,
-            self.damping,
-            self.eps_inf,
+            self.electron_damping,
+            self.get_eps_inf(),
             self.energy_gap,
         )
     }
@@ -142,8 +148,8 @@ impl MaterialConfig {
     pub fn get_transmission(&self) -> f64 {
         crate::ga::drude_interband_photopic_transmission(
             self.plasma_energy,
-            self.damping,
-            self.eps_inf,
+            self.electron_damping,
+            self.get_eps_inf(),
             self.energy_gap,
             self.scattering,
         )
@@ -152,8 +158,8 @@ impl MaterialConfig {
     pub fn get_absorption(&self) -> f64 {
         crate::ga::drude_interband_photopic_absorption(
             self.plasma_energy,
-            self.damping,
-            self.eps_inf,
+            self.electron_damping,
+            self.get_eps_inf(),
             self.energy_gap,
             self.scattering,
         )
@@ -170,8 +176,8 @@ impl MaterialConfig {
     pub fn to_appearance(&self) -> AppearanceConfig {
         AppearanceConfig {
             plasma_energy: Some(self.plasma_energy.max(0.0)),
-            damping: Some(self.damping.max(0.0)),
-            eps_inf: Some(self.eps_inf.max(1.0)),
+            electron_damping: Some(self.electron_damping.max(0.0)),
+            refractive_index: Some(self.refractive_index.max(1.0)),
             energy_gap: Some(self.energy_gap.max(0.0)),
             roughness: Some(self.get_roughness()),
             scattering: Some(self.scattering.max(0.0)),
@@ -194,8 +200,8 @@ impl MaterialConfig {
                 name: "DarkSlate".to_string(),
                 description: Some("Dense carbonaceous mineral composite with strong absorption".to_string()),
                 plasma_energy: 0.0,
-                damping: 0.0,
-                eps_inf: 2.56,
+                electron_damping: 0.0,
+                refractive_index: 1.6,
                 energy_gap: 1.2,
                 roughness: 0.55,
                 scattering: 900.0,
@@ -206,8 +212,8 @@ impl MaterialConfig {
                 name: "MatteWhite".to_string(),
                 description: Some("Thermal protective ceramic white coating".to_string()),
                 plasma_energy: 0.0,
-                damping: 0.0,
-                eps_inf: 2.40,
+                electron_damping: 0.0,
+                refractive_index: 1.549,
                 energy_gap: 9.0,
                 roughness: 0.85,
                 scattering: 1000.0,
@@ -218,8 +224,8 @@ impl MaterialConfig {
                 name: "GlossyRed".to_string(),
                 description: Some("Opaque pigmented dielectric polymer with selective blue-green absorption".to_string()),
                 plasma_energy: 0.0,
-                damping: 0.0,
-                eps_inf: 2.25,
+                electron_damping: 0.0,
+                refractive_index: 1.5,
                 energy_gap: 2.05,
                 roughness: 0.15,
                 scattering: 800.0,
@@ -230,8 +236,8 @@ impl MaterialConfig {
                 name: "PolishedMetal".to_string(),
                 description: Some("Polished silver-like conductor with high Drude plasma energy".to_string()),
                 plasma_energy: 9.0,
-                damping: 0.02,
-                eps_inf: 3.7,
+                electron_damping: 0.02,
+                refractive_index: 1.924,
                 energy_gap: 3.9,
                 roughness: 0.05,
                 scattering: 0.0,
@@ -242,8 +248,8 @@ impl MaterialConfig {
                 name: "RadiantSun".to_string(),
                 description: Some("Active matter with maximum quantum electronic pumping".to_string()),
                 plasma_energy: 0.0,
-                damping: 0.0,
-                eps_inf: 1.0,
+                electron_damping: 0.0,
+                refractive_index: 1.0,
                 energy_gap: 2.6,
                 roughness: 0.55,
                 scattering: 1000.0,
@@ -254,8 +260,8 @@ impl MaterialConfig {
                 name: "SkyBlue".to_string(),
                 description: Some("Vibrant sky-blue coated conductor".to_string()),
                 plasma_energy: 0.0,
-                damping: 0.0,
-                eps_inf: 2.25,
+                electron_damping: 0.0,
+                refractive_index: 1.5,
                 energy_gap: 2.8,
                 roughness: 0.25,
                 scattering: 700.0,
@@ -266,8 +272,8 @@ impl MaterialConfig {
                 name: "AmberResin".to_string(),
                 description: Some("Warm organic dielectric polymer with selective blue-absorption bandgap".to_string()),
                 plasma_energy: 0.0,
-                damping: 0.0,
-                eps_inf: 2.37,
+                electron_damping: 0.0,
+                refractive_index: 1.539,
                 energy_gap: 2.15,
                 roughness: 0.12,
                 scattering: 0.0,
@@ -278,8 +284,8 @@ impl MaterialConfig {
                 name: "Emerald".to_string(),
                 description: Some("Vibrant emerald green coating".to_string()),
                 plasma_energy: 0.0,
-                damping: 0.0,
-                eps_inf: 2.46,
+                electron_damping: 0.0,
+                refractive_index: 1.568,
                 energy_gap: 2.5,
                 roughness: 0.2,
                 scattering: 600.0,
@@ -290,8 +296,8 @@ impl MaterialConfig {
                 name: "Gold".to_string(),
                 description: Some("Noble metal with Drude plasma reflection and 5d->6s interband absorption".to_string()),
                 plasma_energy: 9.0,
-                damping: 0.07,
-                eps_inf: 9.8,
+                electron_damping: 0.07,
+                refractive_index: 3.13,
                 energy_gap: 2.4,
                 roughness: 0.08,
                 scattering: 0.0,
@@ -302,8 +308,8 @@ impl MaterialConfig {
                 name: "ClearGlass".to_string(),
                 description: Some("Optically pure transparent glass".to_string()),
                 plasma_energy: 0.0,
-                damping: 0.0,
-                eps_inf: 2.28,
+                electron_damping: 0.0,
+                refractive_index: 1.51,
                 energy_gap: 9.0,
                 roughness: 0.02,
                 scattering: 0.0,
@@ -314,8 +320,8 @@ impl MaterialConfig {
                 name: "FrostedGlass".to_string(),
                 description: Some("Translucent diffusing frosted glass".to_string()),
                 plasma_energy: 0.0,
-                damping: 0.0,
-                eps_inf: 2.28,
+                electron_damping: 0.0,
+                refractive_index: 1.51,
                 energy_gap: 9.0,
                 roughness: 0.4,
                 scattering: 40.0,
@@ -326,8 +332,8 @@ impl MaterialConfig {
                 name: "TintedGlass".to_string(),
                 description: Some("Solar radiation filtered tinted glass".to_string()),
                 plasma_energy: 0.0,
-                damping: 0.0,
-                eps_inf: 2.28,
+                electron_damping: 0.0,
+                refractive_index: 1.51,
                 energy_gap: 2.45,
                 roughness: 0.02,
                 scattering: 0.0,
@@ -338,8 +344,8 @@ impl MaterialConfig {
                 name: "Diamond".to_string(),
                 description: Some("Brilliant optical diamond crystal with high refractive index".to_string()),
                 plasma_energy: 0.0,
-                damping: 0.0,
-                eps_inf: 5.84,
+                electron_damping: 0.0,
+                refractive_index: 2.417,
                 energy_gap: 5.5,
                 roughness: 0.01,
                 scattering: 0.0,
@@ -350,8 +356,8 @@ impl MaterialConfig {
                 name: "Titanium".to_string(),
                 description: Some("Aerospace conductor titanium alloy with damped metallic reflectance".to_string()),
                 plasma_energy: 11.2,
-                damping: 1.1,
-                eps_inf: 4.5,
+                electron_damping: 1.1,
+                refractive_index: 2.121,
                 energy_gap: 0.0,
                 roughness: 0.35,
                 scattering: 0.0,
@@ -362,8 +368,8 @@ impl MaterialConfig {
                 name: "FusedQuartz".to_string(),
                 description: Some("Optically pure fused silica glass with wide UV bandgap".to_string()),
                 plasma_energy: 0.0,
-                damping: 0.0,
-                eps_inf: 2.12,
+                electron_damping: 0.0,
+                refractive_index: 1.456,
                 energy_gap: 9.0,
                 roughness: 0.02,
                 scattering: 0.0,

@@ -1,8 +1,8 @@
 name = "MatteWhite"
 description = "Thermal protective ceramic white coating"
 plasma_energy = 0.0
-damping = 0.0
-eps_inf = 2.40
+electron_damping = 0.0
+refractive_index = 1.549
 energy_gap = 9.0
 roughness = 0.85
 scattering = 1000.0

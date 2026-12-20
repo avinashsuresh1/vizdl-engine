@@ -1,8 +1,8 @@
 name = "GlossyRed"
 description = "Opaque pigmented dielectric polymer with selective blue-green absorption"
 plasma_energy = 0.0
-damping = 0.0
-eps_inf = 2.25
+electron_damping = 0.0
+refractive_index = 1.5
 energy_gap = 2.05
 roughness = 0.15
 scattering = 800.0

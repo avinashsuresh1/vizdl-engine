@@ -18,14 +18,14 @@ pub const DEFAULT_PLASMA_ENERGY_MIN_EV: f64 = 0.0;
 pub const DEFAULT_PLASMA_ENERGY_MAX_EV: f64 = 20.0;
 
 /// Default minimum electronic collision / Drude damping rate in eV (lossless).
-pub const DEFAULT_DAMPING_MIN_EV: f64 = 0.0;
+pub const DEFAULT_ELECTRON_DAMPING_MIN_EV: f64 = 0.0;
 /// Default maximum electronic collision / Drude damping rate in eV (heavily damped conductors).
-pub const DEFAULT_DAMPING_MAX_EV: f64 = 5.0;
+pub const DEFAULT_ELECTRON_DAMPING_MAX_EV: f64 = 5.0;
 
-/// Default minimum high-frequency bound-electron background permittivity (vacuum).
-pub const DEFAULT_EPS_INF_MIN: f64 = 1.0;
-/// Default maximum high-frequency bound-electron background permittivity.
-pub const DEFAULT_EPS_INF_MAX: f64 = 20.0;
+/// Default minimum high-frequency bound-electron background refractive index (vacuum).
+pub const DEFAULT_REFRACTIVE_INDEX_MIN: f64 = 1.0;
+/// Default maximum high-frequency bound-electron background refractive index (squared internally to eps_inf = n^2).
+pub const DEFAULT_REFRACTIVE_INDEX_MAX: f64 = 5.0;
 
 /// Default minimum bandgap energy in eV (gapless conductors).
 pub const DEFAULT_ENERGY_GAP_MIN_EV: f64 = 0.0;
@@ -443,12 +443,12 @@ impl VisualConfig {
             PropertyBounds::new(DEFAULT_PLASMA_ENERGY_MIN_EV, DEFAULT_PLASMA_ENERGY_MAX_EV),
         );
         props.insert(
-            "damping".to_string(),
-            PropertyBounds::new(DEFAULT_DAMPING_MIN_EV, DEFAULT_DAMPING_MAX_EV),
+            "electron_damping".to_string(),
+            PropertyBounds::new(DEFAULT_ELECTRON_DAMPING_MIN_EV, DEFAULT_ELECTRON_DAMPING_MAX_EV),
         );
         props.insert(
-            "eps_inf".to_string(),
-            PropertyBounds::new(DEFAULT_EPS_INF_MIN, DEFAULT_EPS_INF_MAX),
+            "refractive_index".to_string(),
+            PropertyBounds::new(DEFAULT_REFRACTIVE_INDEX_MIN, DEFAULT_REFRACTIVE_INDEX_MAX),
         );
         props.insert(
             "energy_gap".to_string(),
@@ -488,8 +488,8 @@ impl VisualConfig {
         } else {
             match property {
                 "plasma_energy" => PropertyBounds::new(DEFAULT_PLASMA_ENERGY_MIN_EV, DEFAULT_PLASMA_ENERGY_MAX_EV),
-                "damping" => PropertyBounds::new(DEFAULT_DAMPING_MIN_EV, DEFAULT_DAMPING_MAX_EV),
-                "eps_inf" => PropertyBounds::new(DEFAULT_EPS_INF_MIN, DEFAULT_EPS_INF_MAX),
+                "electron_damping" => PropertyBounds::new(DEFAULT_ELECTRON_DAMPING_MIN_EV, DEFAULT_ELECTRON_DAMPING_MAX_EV),
+                "refractive_index" => PropertyBounds::new(DEFAULT_REFRACTIVE_INDEX_MIN, DEFAULT_REFRACTIVE_INDEX_MAX),
                 "energy_gap" => PropertyBounds::new(DEFAULT_ENERGY_GAP_MIN_EV, DEFAULT_ENERGY_GAP_MAX_EV),
                 "roughness" => PropertyBounds::new(DEFAULT_ROUGHNESS_MIN_SLOPE, DEFAULT_ROUGHNESS_MAX_SLOPE),
                 "scattering" => PropertyBounds::new(DEFAULT_SCATTERING_MIN_PER_M, DEFAULT_SCATTERING_MAX_PER_M),

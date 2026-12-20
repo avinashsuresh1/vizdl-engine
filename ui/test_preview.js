@@ -468,8 +468,8 @@ console.log('\n--- Testing Physical Optical Energy & Material Groups ---');
 const frostedAcrylicOpt = VmlEngine.resolveOpticalProperties({
   color: '#ffffff',
   plasma_energy: 0.0,
-  damping: 0.0,
-  eps_inf: 2.241,
+  electron_damping: 0.0,
+  refractive_index: 1.497,
   energy_gap: 9.0,
   roughness: 0.15,
   scattering: 0.0,
@@ -608,7 +608,7 @@ if (Math.abs(amberMeshBuffers.colors[0] - amberOpt.colorRgb[0]) > 1e-4) {
 }
 
 // 5. Alias 'bandgap'
-const customAliasOpt = VmlEngine.resolveOpticalProperties({ plasma_energy: 0.0, damping: 0.0, eps_inf: 2.25, bandgap: 9.0, roughness: 0.05, scattering: 0.0 });
+const customAliasOpt = VmlEngine.resolveOpticalProperties({ plasma_energy: 0.0, electron_damping: 0.0, refractive_index: 1.5, bandgap: 9.0, roughness: 0.05, scattering: 0.0 });
 if (Math.abs(customAliasOpt.ior - 1.5) > 1e-4 || customAliasOpt.absorption !== 0.0) {
   throw new Error(`Bandgap alias failed`);
 }
@@ -798,7 +798,7 @@ console.log('\n--- Testing Gold & Metallic Material Appearance Resolution ---');
 const goldDef = VmlEngine.getBuiltinMaterial('gold');
 if (!goldDef) throw new Error('Built-in gold not found in catalog');
 if (goldDef.color !== undefined) throw new Error(`Expected pure physical gold to have no color property, got ${goldDef.color}`);
-if (goldDef.plasma_energy !== 9.0 || goldDef.damping !== 0.07 || goldDef.eps_inf !== 9.8 || goldDef.energy_gap !== 2.4 || goldDef.roughness !== 0.08) {
+if (goldDef.plasma_energy !== 9.0 || goldDef.electron_damping !== 0.07 || goldDef.refractive_index !== 3.13 || goldDef.energy_gap !== 2.4 || goldDef.roughness !== 0.08) {
   throw new Error(`Gold v1.1 parameters mismatch: ${JSON.stringify(goldDef)}`);
 }
 
@@ -882,10 +882,10 @@ for (const [matName, matDef] of Object.entries(materialLibrary)) {
   if (swatchMat.plasma_energy !== objectMat.plasma_energy) {
     throw new Error(`WYSIWYG plasma_energy mismatch for ${matName}`);
   }
-  if (swatchMat.damping !== objectMat.damping) {
+  if (swatchMat.electron_damping !== objectMat.electron_damping) {
     throw new Error(`WYSIWYG damping mismatch for ${matName}`);
   }
-  if (swatchMat.eps_inf !== objectMat.eps_inf) {
+  if (swatchMat.refractive_index !== objectMat.refractive_index) {
     throw new Error(`WYSIWYG eps_inf mismatch for ${matName}`);
   }
   if (swatchMat.energy_gap !== objectMat.energy_gap) {
@@ -1447,7 +1447,7 @@ for (const mf of matFiles) {
   if (parsed.electron_density !== undefined) {
     throw new Error(`Material file ${mf} still contains legacy electron_density`);
   }
-  for (const key of ['plasma_energy', 'damping', 'eps_inf', 'energy_gap', 'roughness', 'scattering']) {
+  for (const key of ['plasma_energy', 'electron_damping', 'refractive_index', 'energy_gap', 'roughness', 'scattering']) {
     if (typeof parsed[key] !== 'number') {
       throw new Error(`Material file ${mf} missing required v1.1 physical parameter '${key}'`);
     }
@@ -1470,8 +1470,8 @@ console.log('✓ All TOML materials verified as colorless VizDL v1.1 7-parameter
 const redPlasticDef = {
   name: 'RedPlastic',
   plasma_energy: 0.0,
-  damping: 0.0,
-  eps_inf: 2.25,
+  electron_damping: 0.0,
+  refractive_index: 1.5,
   energy_gap: 2.05,
   roughness: 0.15,
   scattering: 800.0,
@@ -1487,8 +1487,8 @@ if (redPlasticOpt.colorRgb[0] <= redPlasticOpt.colorRgb[1] || redPlasticOpt.colo
 const rubyGlassDef = {
   name: 'RubyGlass',
   plasma_energy: 0.0,
-  damping: 0.0,
-  eps_inf: 2.25,
+  electron_damping: 0.0,
+  refractive_index: 1.5,
   energy_gap: 2.05,
   roughness: 0.02,
   scattering: 0.0,
@@ -1500,9 +1500,9 @@ if (rubyGlassOpt.transmission <= 0.0 || rubyGlassOpt.opacity >= 1.0) {
 console.log('✓ Optical contrast verified: opaque red plastic (scattering=800) vs ruby glass (scattering=0)');
 
 // 8.3 Verify Conductor Optics
-const silverDef = { plasma_energy: 9.0, damping: 0.02, eps_inf: 3.7, energy_gap: 3.9, roughness: 0.05, scattering: 0.0 };
-const goldSheenDef = { plasma_energy: 9.0, damping: 0.07, eps_inf: 9.8, energy_gap: 2.4, roughness: 0.08, scattering: 0.0 };
-const titaniumSheenDef = { plasma_energy: 11.2, damping: 1.1, eps_inf: 4.5, energy_gap: 0.0, roughness: 0.35, scattering: 0.0 };
+const silverDef = { plasma_energy: 9.0, electron_damping: 0.02, refractive_index: 1.924, energy_gap: 3.9, roughness: 0.05, scattering: 0.0 };
+const goldSheenDef = { plasma_energy: 9.0, electron_damping: 0.07, refractive_index: 3.13, energy_gap: 2.4, roughness: 0.08, scattering: 0.0 };
+const titaniumSheenDef = { plasma_energy: 11.2, electron_damping: 1.1, refractive_index: 2.121, energy_gap: 0.0, roughness: 0.35, scattering: 0.0 };
 
 const silverOpt = VmlEngine.resolveOpticalProperties(silverDef);
 const goldSheenOpt = VmlEngine.resolveOpticalProperties(goldSheenDef);
@@ -1530,7 +1530,7 @@ const testGpuMat = new GpuMaterial({
   excitation: 0.0,
   plasma_energy: 9.0,
   damping: 0.07,
-  eps_inf: 9.8,
+  eps_inf: 3.13 * 3.13,
   energy_gap: 2.4,
   scattering: 0.0,
   transmission: 0.0,
@@ -1543,7 +1543,7 @@ if (matUniform.length !== 16 || matUniform.byteLength !== 64) {
 if (Math.abs(matUniform[3] - 0.08) > 1e-4) throw new Error('GpuMaterial roughness mismatch in buffer');
 if (Math.abs(matUniform[8] - 9.0) > 1e-4) throw new Error('GpuMaterial plasma_energy mismatch in buffer');
 if (Math.abs(matUniform[9] - 0.07) > 1e-4) throw new Error('GpuMaterial damping mismatch in buffer');
-if (Math.abs(matUniform[10] - 9.8) > 1e-4) throw new Error('GpuMaterial eps_inf mismatch in buffer');
+if (Math.abs(matUniform[10] - 3.13 * 3.13) > 1e-3) throw new Error('GpuMaterial eps_inf mismatch in buffer');
 if (Math.abs(matUniform[11] - 2.4) > 1e-4) throw new Error('GpuMaterial energy_gap mismatch in buffer');
 if (Math.abs(matUniform[12] - 0.0) > 1e-4) throw new Error('GpuMaterial scattering mismatch in buffer');
 if (Math.abs(matUniform[14] - 1.0) > 1e-4) throw new Error('GpuMaterial opacity mismatch in buffer');
@@ -2032,8 +2032,8 @@ if (bg55[2] > bg65[2] || bg65[2] > bg75[2] || bg75[2] > bg85[2] || bg85[2] > bg9
 // Full optical properties resolution on material with Eg=2.85 eV
 const optical80 = VmlEngine.resolveOpticalProperties({
   plasma_energy: 0.0,
-  damping: 0.0,
-  eps_inf: 2.25,
+  electron_damping: 0.0,
+  refractive_index: 1.5,
   energy_gap: 2.85,
   roughness: 0.20,
   scattering: 800.0,
@@ -2055,13 +2055,13 @@ description = "VizDL v1.1 7-parameter physical bounds"
 min = 0.0
 max = 20.0
 
-[properties.damping]
+[properties.electron_damping]
 min = 0.0
 max = 5.0
 
-[properties.eps_inf]
+[properties.refractive_index]
 min = 1.0
-max = 20.0
+max = 5.0
 
 [properties.energy_gap]
 min = 0.0
@@ -2084,9 +2084,9 @@ if (configFromToml.name !== 'TestVisualWorld') {
   throw new Error(`VisualConfig.fromToml failed to parse name: got ${configFromToml.name}`);
 }
 if (configFromToml.getBounds('plasma_energy').max !== 20.0 ||
-    configFromToml.getBounds('damping').max !== 5.0 ||
-    configFromToml.getBounds('eps_inf').min !== 1.0 ||
-    configFromToml.getBounds('eps_inf').max !== 20.0 ||
+    configFromToml.getBounds('electron_damping').max !== 5.0 ||
+    configFromToml.getBounds('refractive_index').min !== 1.0 ||
+    configFromToml.getBounds('refractive_index').max !== 5.0 ||
     configFromToml.getBounds('energy_gap').max !== 10.0 ||
     configFromToml.getBounds('roughness').max !== 1.0 ||
     configFromToml.getBounds('scattering').max !== 1000.0 ||
@@ -2109,8 +2109,8 @@ for (const cand of visualTomlCandidates) {
 if (diskVisualToml) {
   const diskConfig = VisualConfig.fromToml(diskVisualToml);
   if (diskConfig.getBounds('plasma_energy').max !== 20.0 ||
-      diskConfig.getBounds('damping').max !== 5.0 ||
-      diskConfig.getBounds('eps_inf').max !== 20.0 ||
+      diskConfig.getBounds('electron_damping').max !== 5.0 ||
+      diskConfig.getBounds('refractive_index').max !== 5.0 ||
       diskConfig.getBounds('energy_gap').max !== 10.0 ||
       diskConfig.getBounds('scattering').max !== 1000.0) {
     throw new Error('visual.toml on disk did not contain expected v1.1 7-parameter bounds');
@@ -2201,15 +2201,15 @@ if (colRed[0] <= colRed[1] * 2.0 || colRed[0] <= colRed[2] * 2.0) {
 console.log('✓ 36-point spectral grid ($2000-9000 Å) and CIE 1931 standard observer evaluation verified');
 
 // --- Testing Physical Unit Direct Evaluation ---
-const condPhys = VmlEngine.resolveOpticalProperties({ plasma_energy: 9.0, damping: 0.02, eps_inf: 3.7, energy_gap: 3.9, roughness: 0.05, scattering: 0.0 });
+const condPhys = VmlEngine.resolveOpticalProperties({ plasma_energy: 9.0, electron_damping: 0.02, refractive_index: 1.924, energy_gap: 3.9, roughness: 0.05, scattering: 0.0 });
 if (condPhys.transmission > 1e-6 || condPhys.opacity < 0.999 || condPhys.reflectivity < 0.95) {
   throw new Error(`Conductor physical evaluation failed: ${JSON.stringify(condPhys)}`);
 }
-const diaPhys = VmlEngine.resolveOpticalProperties({ plasma_energy: 0.0, damping: 0.0, eps_inf: 5.84, energy_gap: 5.5, roughness: 0.01, scattering: 0.0 });
+const diaPhys = VmlEngine.resolveOpticalProperties({ plasma_energy: 0.0, electron_damping: 0.0, refractive_index: 2.417, energy_gap: 5.5, roughness: 0.01, scattering: 0.0 });
 if (Math.abs(diaPhys.ior - Math.sqrt(5.84)) > 1e-3 || diaPhys.transmission < 0.80) {
   throw new Error(`Diamond physical evaluation failed: ${JSON.stringify(diaPhys)}`);
 }
-const laserPhys = VmlEngine.resolveOpticalProperties({ plasma_energy: 0.0, damping: 0.0, eps_inf: 2.25, energy_gap: 2.3, roughness: 0.1, scattering: 0.0, excitation: 0.85 });
+const laserPhys = VmlEngine.resolveOpticalProperties({ plasma_energy: 0.0, electron_damping: 0.0, refractive_index: 1.5, energy_gap: 2.3, roughness: 0.1, scattering: 0.0, excitation: 0.85 });
 if (laserPhys.excitation !== 0.85) {
   throw new Error(`Excitation failed: ${laserPhys.excitation}`);
 }
@@ -2236,11 +2236,11 @@ if (builtinCylinder && builtinCylinder.appearance && 'metalness' in builtinCylin
   throw new Error(`Built-in cylinder contains legacy metalness: ${JSON.stringify(builtinCylinder.appearance)}`);
 }
 
-const goldAppearance = VmlEngine.materialToAppearance({ plasma_energy: 9.0, damping: 0.07, eps_inf: 9.8, energy_gap: 2.4, roughness: 0.08, scattering: 0.0 });
+const goldAppearance = VmlEngine.materialToAppearance({ plasma_energy: 9.0, electron_damping: 0.07, refractive_index: 3.13, energy_gap: 2.4, roughness: 0.08, scattering: 0.0 });
 if (goldAppearance && 'metalness' in goldAppearance) {
   throw new Error(`materialToAppearance contains legacy metalness: ${JSON.stringify(goldAppearance)}`);
 }
-const goldOptical = VmlEngine.resolveOpticalProperties({ plasma_energy: 9.0, damping: 0.07, eps_inf: 9.8, energy_gap: 2.4, roughness: 0.08, scattering: 0.0 });
+const goldOptical = VmlEngine.resolveOpticalProperties({ plasma_energy: 9.0, electron_damping: 0.07, refractive_index: 3.13, energy_gap: 2.4, roughness: 0.08, scattering: 0.0 });
 if (goldOptical && 'metalness' in goldOptical) {
   throw new Error(`resolveOpticalProperties contains legacy metalness: ${JSON.stringify(goldOptical)}`);
 }
@@ -2354,7 +2354,7 @@ console.log('✓ Tunable geometric & physical formula functions verified');
 // 1. Verify material preview sphere groups preserve all 7 physical parameters
 const goldPreviewMesh = VmlEngine.generateMaterialPreviewMesh(VmlEngine.getBuiltinMaterial('gold'));
 const goldPreviewGpu = GpuMaterial.fromAppearance(goldPreviewMesh.groups[0].appearance);
-if (!goldPreviewGpu.isConductor || goldPreviewGpu.plasma_energy !== 9.0 || goldPreviewGpu.damping !== 0.07 || goldPreviewGpu.eps_inf !== 9.8 || goldPreviewGpu.energy_gap !== 2.4) {
+if (!goldPreviewGpu.isConductor || goldPreviewGpu.plasma_energy !== 9.0 || goldPreviewGpu.damping !== 0.07 || Math.abs(goldPreviewGpu.eps_inf - 3.13 * 3.13) > 1e-3 || goldPreviewGpu.energy_gap !== 2.4) {
   throw new Error(`Gold preview did not preserve 7-param properties: ${JSON.stringify(goldPreviewGpu)}`);
 }
 if (goldPreviewGpu.albedo[0] <= goldPreviewGpu.albedo[2] * 2.5) {

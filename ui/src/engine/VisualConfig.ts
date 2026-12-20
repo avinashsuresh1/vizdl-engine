@@ -115,14 +115,14 @@ export const DEFAULT_PLASMA_ENERGY_MIN_EV = 0.0;
 export const DEFAULT_PLASMA_ENERGY_MAX_EV = 20.0;
 
 /** Default minimum electronic collision / Drude damping rate in eV (lossless). */
-export const DEFAULT_DAMPING_MIN_EV = 0.0;
+export const DEFAULT_ELECTRON_DAMPING_MIN_EV = 0.0;
 /** Default maximum electronic collision / Drude damping rate in eV (heavily damped conductors). */
-export const DEFAULT_DAMPING_MAX_EV = 5.0;
+export const DEFAULT_ELECTRON_DAMPING_MAX_EV = 5.0;
 
-/** Default minimum high-frequency bound-electron background permittivity (vacuum). */
-export const DEFAULT_EPS_INF_MIN = 1.0;
-/** Default maximum high-frequency bound-electron background permittivity. */
-export const DEFAULT_EPS_INF_MAX = 20.0;
+/** Default minimum high-frequency bound-electron background refractive index (vacuum). */
+export const DEFAULT_REFRACTIVE_INDEX_MIN = 1.0;
+/** Default maximum high-frequency bound-electron background refractive index (squared internally to eps_inf = n^2). */
+export const DEFAULT_REFRACTIVE_INDEX_MAX = 5.0;
 
 /** Default minimum bandgap energy in eV (gapless conductors). */
 export const DEFAULT_ENERGY_GAP_MIN_EV = 0.0;
@@ -470,13 +470,13 @@ description = "Global physical domain boundaries for the VizDL v1.1 7-parameter 
 min = ${DEFAULT_PLASMA_ENERGY_MIN_EV}
 max = ${DEFAULT_PLASMA_ENERGY_MAX_EV}
 
-[properties.damping]
-min = ${DEFAULT_DAMPING_MIN_EV}
-max = ${DEFAULT_DAMPING_MAX_EV}
+[properties.electron_damping]
+min = ${DEFAULT_ELECTRON_DAMPING_MIN_EV}
+max = ${DEFAULT_ELECTRON_DAMPING_MAX_EV}
 
-[properties.eps_inf]
-min = ${DEFAULT_EPS_INF_MIN}
-max = ${DEFAULT_EPS_INF_MAX}
+[properties.refractive_index]
+min = ${DEFAULT_REFRACTIVE_INDEX_MIN}
+max = ${DEFAULT_REFRACTIVE_INDEX_MAX}
 
 [properties.energy_gap]
 min = ${DEFAULT_ENERGY_GAP_MIN_EV}
@@ -516,8 +516,8 @@ export class VisualConfig {
   public static defaultProperties(): Record<string, PropertyBounds> {
     return {
       plasma_energy: new PropertyBounds(DEFAULT_PLASMA_ENERGY_MIN_EV, DEFAULT_PLASMA_ENERGY_MAX_EV),
-      damping: new PropertyBounds(DEFAULT_DAMPING_MIN_EV, DEFAULT_DAMPING_MAX_EV),
-      eps_inf: new PropertyBounds(DEFAULT_EPS_INF_MIN, DEFAULT_EPS_INF_MAX),
+      electron_damping: new PropertyBounds(DEFAULT_ELECTRON_DAMPING_MIN_EV, DEFAULT_ELECTRON_DAMPING_MAX_EV),
+      refractive_index: new PropertyBounds(DEFAULT_REFRACTIVE_INDEX_MIN, DEFAULT_REFRACTIVE_INDEX_MAX),
       energy_gap: new PropertyBounds(DEFAULT_ENERGY_GAP_MIN_EV, DEFAULT_ENERGY_GAP_MAX_EV),
       roughness: new PropertyBounds(DEFAULT_ROUGHNESS_MIN_SLOPE, DEFAULT_ROUGHNESS_MAX_SLOPE),
       scattering: new PropertyBounds(DEFAULT_SCATTERING_MIN_PER_M, DEFAULT_SCATTERING_MAX_PER_M),
@@ -579,10 +579,10 @@ export class VisualConfig {
     switch (property) {
       case 'plasma_energy':
         return new PropertyBounds(DEFAULT_PLASMA_ENERGY_MIN_EV, DEFAULT_PLASMA_ENERGY_MAX_EV);
-      case 'damping':
-        return new PropertyBounds(DEFAULT_DAMPING_MIN_EV, DEFAULT_DAMPING_MAX_EV);
-      case 'eps_inf':
-        return new PropertyBounds(DEFAULT_EPS_INF_MIN, DEFAULT_EPS_INF_MAX);
+      case 'electron_damping':
+        return new PropertyBounds(DEFAULT_ELECTRON_DAMPING_MIN_EV, DEFAULT_ELECTRON_DAMPING_MAX_EV);
+      case 'refractive_index':
+        return new PropertyBounds(DEFAULT_REFRACTIVE_INDEX_MIN, DEFAULT_REFRACTIVE_INDEX_MAX);
       case 'energy_gap':
       case 'bandgap':
         return new PropertyBounds(DEFAULT_ENERGY_GAP_MIN_EV, DEFAULT_ENERGY_GAP_MAX_EV);

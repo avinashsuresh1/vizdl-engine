@@ -53,8 +53,8 @@ export type ColorValue = string | [number, number, number] | number[];
 
 export interface AppearanceConfig {
   plasma_energy?: number;     // Free-electron plasma energy (hbar * omega_p) in eV (>= 0.0)
-  damping?: number;           // Electronic collision rate (hbar * gamma) in eV (>= 0.0)
-  eps_inf?: number;           // High-frequency bound-electron background permittivity (>= 1.0)
+  electron_damping?: number;  // Electronic collision rate (hbar * gamma) in eV (>= 0.0)
+  refractive_index?: number;  // High-frequency bound-electron refractive index (>= 1.0; squared internally to eps_inf = n^2)
   energy_gap?: number;        // Interband / absorption onset energy (E_g) in eV (>= 0.0)
   bandgap?: number;           // Alias for energy_gap
   roughness?: number;         // Microfacet RMS slope alpha [0.0, 1.0]
@@ -77,8 +77,8 @@ export interface MaterialDefinition {
   name?: string;
   description?: string;
   plasma_energy?: number;     // Free-electron plasma energy (hbar * omega_p) in eV (>= 0.0)
-  damping?: number;           // Electronic collision rate (hbar * gamma) in eV (>= 0.0)
-  eps_inf?: number;           // High-frequency bound-electron background permittivity (>= 1.0)
+  electron_damping?: number;  // Electronic collision rate (hbar * gamma) in eV (>= 0.0)
+  refractive_index?: number;  // High-frequency bound-electron refractive index (>= 1.0; squared internally to eps_inf = n^2)
   energy_gap?: number;        // Interband / absorption onset energy (E_g) in eV (>= 0.0)
   bandgap?: number;           // Alias for energy_gap
   roughness?: number;         // Microfacet RMS slope alpha [0.0, 1.0]

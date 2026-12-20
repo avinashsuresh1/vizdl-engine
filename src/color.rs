@@ -29,8 +29,8 @@ impl ColorValue {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 pub struct AppearanceConfig {
     pub plasma_energy: Option<f64>,
-    pub damping: Option<f64>,
-    pub eps_inf: Option<f64>,
+    pub electron_damping: Option<f64>,
+    pub refractive_index: Option<f64>,
     #[serde(alias = "bandgap")]
     pub energy_gap: Option<f64>,
     pub roughness: Option<f64>,
@@ -52,12 +52,18 @@ impl AppearanceConfig {
         self.plasma_energy.unwrap_or(0.0).max(0.0)
     }
 
-    pub fn get_damping(&self) -> f64 {
-        self.damping.unwrap_or(0.0).max(0.0)
+    pub fn get_electron_damping(&self) -> f64 {
+        self.electron_damping.unwrap_or(0.0).max(0.0)
     }
 
+    pub fn get_refractive_index(&self) -> f64 {
+        self.refractive_index.unwrap_or(1.5).max(1.0)
+    }
+
+    /// Squares `refractive_index` to obtain high-frequency permittivity $\epsilon_\infty = n^2$.
     pub fn get_eps_inf(&self) -> f64 {
-        self.eps_inf.unwrap_or(2.25).max(1.0)
+        let n = self.get_refractive_index();
+        n * n
     }
 
     pub fn get_energy_gap(&self) -> f64 {
@@ -98,7 +104,7 @@ impl AppearanceConfig {
         } else {
             crate::ga::drude_interband_photopic_ior(
                 self.get_plasma_energy(),
-                self.get_damping(),
+                self.get_electron_damping(),
                 self.get_eps_inf(),
                 self.get_energy_gap(),
             )
@@ -113,7 +119,7 @@ impl AppearanceConfig {
         } else {
             crate::ga::drude_interband_photopic_reflectance(
                 self.get_plasma_energy(),
-                self.get_damping(),
+                self.get_electron_damping(),
                 self.get_eps_inf(),
                 self.get_energy_gap(),
             )
@@ -128,7 +134,7 @@ impl AppearanceConfig {
         } else {
             crate::ga::drude_interband_photopic_transmission(
                 self.get_plasma_energy(),
-                self.get_damping(),
+                self.get_electron_damping(),
                 self.get_eps_inf(),
                 self.get_energy_gap(),
                 self.get_scattering(),
@@ -142,7 +148,7 @@ impl AppearanceConfig {
         } else {
             crate::ga::drude_interband_photopic_absorption(
                 self.get_plasma_energy(),
-                self.get_damping(),
+                self.get_electron_damping(),
                 self.get_eps_inf(),
                 self.get_energy_gap(),
                 self.get_scattering(),
@@ -161,10 +167,10 @@ impl AppearanceConfig {
     pub fn get_effective_color(&self) -> [f32; 3] {
         if let Some(ref c) = self.color {
             c.to_rgb()
-        } else if self.plasma_energy.is_some() || self.energy_gap.is_some() || self.eps_inf.is_some() {
+        } else if self.plasma_energy.is_some() || self.energy_gap.is_some() || self.refractive_index.is_some() {
             crate::ga::drude_interband_spectral_rgb(
                 self.get_plasma_energy(),
-                self.get_damping(),
+                self.get_electron_damping(),
                 self.get_eps_inf(),
                 self.get_energy_gap(),
             )

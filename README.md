@@ -18,8 +18,8 @@ A scene is built in layers, where each file builds on the one before it:
 name = "Gold"
 description = "Noble metal with Drude plasma reflection and 5d->6s interband absorption"
 plasma_energy = 9.0
-damping = 0.07
-eps_inf = 9.8
+electron_damping = 0.07
+refractive_index = 3.13
 energy_gap = 2.4
 roughness = 0.08
 scattering = 0.0
@@ -55,7 +55,7 @@ Both sides read the same TOML files and share matching shaders (`src/render/shad
 
 Not everything in the optics model comes purely from textbook equations. Each method lives in its own class (`src/optics_models.rs` and `ui/src/engine/OpticsModels.ts`) so the parts are easy to inspect:
 
-- `DrudeFreeElectronModel` models free-electron reflection directly from `plasma_energy` and `damping`.
+- `DrudeFreeElectronModel` models free-electron reflection directly from `plasma_energy` and `electron_damping` (with `eps_inf = refractive_index²`).
 - `TaucInterbandModel` adds color-shaping absorption for metals using constants fitted to measured gold data (Johnson & Christy, 1972).
 - `UrbachAbsorptionEdgeModel` approximates how dielectrics absorb light above `energy_gap` using a linear ramp.
 - `VolumetricMediumModel` applies Beer-Lambert absorption and scattering across default preview thicknesses (`1.65 µm` radius, `0.005 m` depth).
