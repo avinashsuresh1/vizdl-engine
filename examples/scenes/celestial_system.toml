@@ -1,5 +1,5 @@
 name = "celestial_system"
-description = "A self-illuminating stellar system with an orbiting multi-part space probe and reference orbit track"
+description = "Earth with an orbiting multi-part space probe, reference orbit track, and distant pulsing sunlight"
 duration = 10.0
 fps = 60.0
 loop = true
@@ -9,12 +9,11 @@ position = [2.5, 6.5, 13.5]
 target = [0.0, 0.0, 0.0]
 fov = 48.0
 
-# Central self-illuminating sun (radius 2.0; light is matter with glow)
+# Central Earth globe (radius 2.0)
 [[objects]]
-name = "sun"
-object = "celestial_sun"
+name = "earth"
+object = "earth"
 position = [0.0, 0.0, 0.0]
-animation = "excitation_pulse"
 
 # Reference orbital ring marking the R=6.0 orbital plane
 [[objects]]
@@ -22,10 +21,18 @@ name = "orbit"
 object = "orbit_ring"
 position = [0.0, 0.0, 0.0]
 
-# Orbiting deep-space exploration probe illuminated by the sun
+# Orbiting deep-space exploration probe around Earth
 [[objects]]
 name = "probe"
 object = "satellite"
 position = [0.0, 0.0, 0.0]
 animation = "orbital_spin"
 start_time = 0.0
+
+# Distant self-illuminating sun providing directional-like illumination (light is matter with glow)
+[[objects]]
+name = "sun"
+object = "celestial_sun"
+position = [9.0, 4.5, 6.0]
+scale = 0.4
+animation = "excitation_pulse"

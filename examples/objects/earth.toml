@@ -1,0 +1,172 @@
+name = "earth"
+description = "Multi-part Earth globe (radius 2.0) with deep ocean, flush curved continents, and polar ice caps"
+material = "ocean_water"
+
+# 1. Deep ocean sphere (radius 2.0, n = 1.333)
+[[meshes]]
+name = "ocean"
+material = "ocean_water"
+color = "#1d4ed8"
+transform_scale = 2.0
+
+[meshes.profile]
+name = "ocean_meridian"
+start_point = [0.0, -1.0, 0.0]
+end_point = [0.0, 1.0, 0.0]
+curvature = 1.0
+
+[meshes.path]
+mode = "revolve"
+tilt_angle = 90.0
+offset = 0.0
+trace_angle = 360.0
+
+# 2. North polar ice cap (lat 66..90 deg, flush on R = 2.02)
+[[meshes]]
+name = "north_polar_cap"
+material = "matte_white"
+color = "#f1f5f9"
+
+[meshes.profile]
+name = "north_cap_arc"
+start_point = [0.821608, 1.845362, 0.0]
+end_point = [0.0, 2.02, 0.0]
+curvature = 0.4950495
+
+[meshes.path]
+mode = "revolve"
+tilt_angle = 90.0
+offset = -0.821608
+trace_angle = 360.0
+
+# 3. South polar ice cap (lat -90..-68 deg, flush on R = 2.02)
+[[meshes]]
+name = "south_polar_cap"
+material = "matte_white"
+color = "#f1f5f9"
+
+[meshes.profile]
+name = "south_cap_arc"
+start_point = [0.0, -2.02, 0.0]
+end_point = [0.756705, -1.872911, 0.0]
+curvature = 0.4950495
+
+[meshes.path]
+mode = "revolve"
+tilt_angle = 90.0
+offset = 0.0
+trace_angle = 360.0
+
+# 4. Eurasia-like northern landmass (flush on R = 2.025)
+[[meshes]]
+name = "eurasia_land"
+material = "matte_white"
+color = "#2e7d32"
+transform_rotation = [0.0, 12.0, -25.0]
+
+[meshes.profile]
+name = "eurasia_arc"
+start_point = [1.835273, 0.855802, 0.0]
+end_point = [0.855802, 1.835273, 0.0]
+curvature = 0.4938272
+
+[meshes.path]
+mode = "revolve"
+tilt_angle = 90.0
+offset = -1.835273
+trace_angle = 88.0
+
+# 5. Africa-like equatorial landmass (flush on R = 2.028)
+[[meshes]]
+name = "africa_land"
+material = "matte_white"
+color = "#3b873e"
+transform_rotation = [0.0, -10.0, 10.0]
+
+[meshes.profile]
+name = "africa_arc"
+start_point = [1.661240, -1.163213, 0.0]
+end_point = [1.837992, 0.857070, 0.0]
+curvature = 0.4930966
+
+[meshes.path]
+mode = "revolve"
+tilt_angle = 90.0
+offset = -1.661240
+trace_angle = 44.0
+
+# 6. Warm arid desert belt accent (flush on R = 2.032)
+[[meshes]]
+name = "sahara_belt"
+material = "matte_white"
+color = "#c29b61"
+transform_rotation = [0.0, -6.0, 6.0]
+
+[meshes.profile]
+name = "sahara_arc"
+start_point = [1.962761, 0.525920, 0.0]
+end_point = [1.759764, 1.016000, 0.0]
+curvature = 0.4921260
+
+[meshes.path]
+mode = "revolve"
+tilt_angle = 90.0
+offset = -1.962761
+trace_angle = 36.0
+
+# 7. Americas-like western landmass (north lobe, flush on R = 2.025)
+[[meshes]]
+name = "north_america_land"
+material = "matte_white"
+color = "#2e7d32"
+transform_rotation = [0.0, 18.0, 145.0]
+
+[meshes.profile]
+name = "na_arc"
+start_point = [1.946555, 0.558166, 0.0]
+end_point = [1.012500, 1.753701, 0.0]
+curvature = 0.4938272
+
+[meshes.path]
+mode = "revolve"
+tilt_angle = 90.0
+offset = -1.946555
+trace_angle = 52.0
+
+# 8. Americas-like western landmass (south lobe, flush on R = 2.025)
+[[meshes]]
+name = "south_america_land"
+material = "matte_white"
+color = "#3b873e"
+transform_rotation = [0.0, -14.0, 132.0]
+
+[meshes.profile]
+name = "sa_arc"
+start_point = [1.301645, -1.551240, 0.0]
+end_point = [1.994236, 0.351638, 0.0]
+curvature = 0.4938272
+
+[meshes.path]
+mode = "revolve"
+tilt_angle = 90.0
+offset = -1.301645
+trace_angle = 34.0
+
+# 9. Australia-like southern island (flush on R = 2.025)
+[[meshes]]
+name = "australia_land"
+material = "matte_white"
+color = "#b87a4b"
+transform_rotation = [0.0, 8.0, -110.0]
+
+[meshes.profile]
+name = "aus_arc"
+start_point = [1.658783, -1.161492, 0.0]
+end_point = [1.946555, -0.558166, 0.0]
+curvature = 0.4938272
+
+[meshes.path]
+mode = "revolve"
+tilt_angle = 90.0
+offset = -1.658783
+trace_angle = 30.0

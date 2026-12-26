@@ -169,10 +169,23 @@ scale = 1.5
         assert!((smx[k] - 3.0).abs() < 1e-3, "scaled sun max[{}] = {}", k, smx[k]);
     }
 
-    // Verify celestial_system.toml parses cleanly in Rust
+    // Verify celestial_system.toml parses cleanly in Rust (earth, orbit, probe, distant sun)
     let cel_raw = std::fs::read_to_string("examples/scenes/celestial_system.toml").unwrap();
     let cel = SceneConfig::from_toml(&cel_raw).expect("Failed to parse celestial_system.toml");
-    assert_eq!(cel.objects.len(), 3);
+    assert_eq!(cel.objects.len(), 4);
+    assert_eq!(cel.objects[0].object, "earth");
+
+    // Verify earth globe + flush continents + polar caps sit cleanly on R = 2.0..2.035
+    let earth = objects.get("earth").expect("earth.toml must exist");
+    let earth_cfgs = earth.get_resolved_mesh_configs_with_materials(&meshes, &profiles, &materials);
+    assert_eq!(earth_cfgs.len(), 9);
+    for cfg in &earth_cfgs {
+        let m = cfg.generate_mesh(16, 16);
+        for p in m.positions.chunks_exact(3) {
+            let r = (p[0] * p[0] + p[1] * p[1] + p[2] * p[2]).sqrt();
+            assert!((1.999..=2.035).contains(&r), "earth mesh '{}' vertex radius out of range: {}", cfg.name, r);
+        }
+    }
 
     // Verify sweep mesh transform_scale + caps
     let mut sweep_mesh = generate_mesh_from_config(

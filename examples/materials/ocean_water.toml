@@ -1,0 +1,8 @@
+name = "OceanWater"
+description = "Smooth liquid water dielectric (n = 1.333) with deep bulk scattering"
+plasma_energy = 0.0
+electron_damping = 0.0
+refractive_index = 1.333
+energy_gap = 9.0
+roughness = 0.14
+scattering = 850.0
